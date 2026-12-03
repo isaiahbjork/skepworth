@@ -5,7 +5,7 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { LOTS } from '../data/lots.js';
 import { BUILDINGS } from '../data/buildings.js';
-import { groundHeight } from '../sim/layout.js';
+import { groundHeight, LANE_Z } from '../sim/layout.js';
 import { Kit, hashOf, disposeGroup, seeded } from './toyKit.js';
 import { buildSkep, buildBoxHive, buildTallHive } from './hiveBuildings.js';
 import { buildHoneyHouse, buildChandlery, buildMeadery, buildBakehouse } from './worksBuildings.js';
@@ -43,8 +43,9 @@ export function createBuildingsOnLots(scene) {
 
   for (const lot of LOTS) {
     const holder = new THREE.Group();
-    holder.position.set(lot.x, groundHeight(lot.x, lot.z), lot.z);
-    // every model faces south, toward the viewer, so each silhouette reads from the camera
+    holder.position.set(lot.x, groundHeight(lot.x, lot.z), lot.z + (lot.zone === 'street' && lot.z > LANE_Z ? 0.3 : 0));
+    // every model faces south, toward the viewer, so each silhouette reads from the camera; the
+    // south row sits back a little so its roofs hide less of the crowd on the lane
     scene.add(holder);
     slots.set(lot.id, { lot, holder, key: '', model: null, extras: {}, forage: null, pop: 1, chimneys: [], entrances: [] });
   }

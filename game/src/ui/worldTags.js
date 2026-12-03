@@ -1,6 +1,7 @@
-// Labels pinned over the diorama with world.project(): each building's name and its most urgent
-// status tags, "DEED 240" price labels on lots for sale, and visitors' speech bubbles.
-// Labels that would overlap are hidden, most important first, so the village never drowns in text.
+// Labels pinned over the diorama with world.project(): one small pill per building (its name and
+// its one status), "DEED 240" prices on lots you could build on while a building is in hand, and a
+// few visitors' speech bubbles. At most ~9 labels show, the most urgent first (lot.b.tagPriority),
+// never overlapping each other or a HUD card, so the village itself stays the picture.
 
 import { groundHeight } from '../sim/layout.js';
 import { BUILDINGS } from '../data/buildings.js';
@@ -8,24 +9,24 @@ import { coins, esc, el } from './numberFormat.js';
 
 const ROOF = { tallhive: 3.6, markethall: 3.4, chandlery: 3.4, honeyhouse: 3.0, tearoom: 2.8, bakehouse: 2.8, wasptrap: 3.4,
   coachstop: 2.4, meadery: 2.0, stall: 2.4, boxhive: 2.2, skep: 1.8, orchard: 2.8, sunflower: 2.4 };
-const TONE_RANK = { bad: 3, warn: 2, info: 1, good: 1 };
-const MAX_BUBBLES = 6;
-const PANELS = '.strip, .dayledger, .inspector, .rule-head, .rule-formula, .rule-event, .avoidable, .buildbar, .floor-panel, .floor-side';
+const MAX_TAGS = 7;        // building pills on screen at once (the selected one always shows)
+const MAX_BUBBLES = 2;     // speech bubbles, each with a different line
+const MAX_FLOOR_BUBBLES = 6;
+const PANELS = '.strip, .dayledger, .inspector, .rule-banner > *, .avoidable, .buildbar, .floor-panel, .floor-side';
 
-function tagHtml(lot, state, full) {
+function pillHtml(lot) {
   const b = lot.b;
-  const tags = (b.tags || []).slice(0, full ? 2 : 1);
-  const chips = tags.map((t) => `<span class="wt-chip ${t.tone || 'info'}">${esc(t.text)}</span>`).join('');
-  return `<b>${esc(b.name || BUILDINGS[b.type]?.name || b.type)}</b>${chips}`;
+  const t = (b.tags || [])[0];
+  const status = t ? `<span class="wt-chip ${t.tone || 'info'}">${esc(t.text)}</span>` : '';
+  return `<b>${esc(b.name || BUILDINGS[b.type]?.name || b.type)}</b>${status}`;
 }
 
+// selected and hovered first, then the sim's own urgency, bad news above good
 function priorityOf(lot, state) {
   if (lot.id === state.selected) return 100;
   if (lot.id === state.hover) return 90;
-  if (!lot.b) return 1;
-  const worst = Math.max(0, ...(lot.b.tags || []).map((t) => TONE_RANK[t.tone] || 0));
-  const group = BUILDINGS[lot.b.type]?.group;
-  return 10 + worst * 12 + (group === 'shop' ? 6 : group === 'hive' ? 4 : 0);
+  const t = (lot.b.tags || [])[0];
+  return 10 * (lot.b.tagPriority ?? 1) + (t?.tone === 'bad' ? 5 : t?.tone === 'warn' ? 3 : 0);
 }
 
 export function createWorldTags(actions) {
@@ -61,65 +62,65 @@ export function createWorldTags(actions) {
     t.h = t.el.offsetHeight;
   }
 
-  function update(state, world) {
-    if (!world?.project) return;
-    for (const t of tags.values()) t.alive = false;
-    for (const t of bubbles.values()) t.alive = false;
+  function collect(state) {
     const placing = state.buildType ? BUILDINGS[state.buildType] : null;
-    const placingZone = placing ? (placing.group === 'forage' || placing.group === 'hive' ? 'meadow' : placing.group === 'service' ? 'any' : 'street') : null;
-    const items = [];
-
+    const zone = placing ? (placing.group === 'forage' || placing.group === 'hive' ? 'meadow' : placing.group === 'service' ? 'any' : 'street') : null;
+    const fitsZone = (lot) => zone && (zone === 'any' || zone === lot.zone);
     const floor = state.mode === 'floor';
+    const items = [];
     for (const lot of state.lots || []) {
       const focus = lot.id === state.selected || lot.id === state.hover;
       if (floor && lot.id !== state.selected) continue;
       if (lot.b) {
+        const tone = (lot.b.tags || [])[0]?.tone;
+        // flowers speak only when something is wrong (or when you point at them)
+        if (!focus && BUILDINGS[lot.b.type]?.group === 'forage' && tone !== 'bad') continue;
         const t = entry(tags, lot.id, 'wtag');
-        const full = focus || (lot.b.tags || []).some((x) => x.tone === 'bad');
-        const key = `b|${lot.b.name}|${lot.b.type}|${full}|${focus}|${JSON.stringify(lot.b.tags || [])}`;
-        setContent(t, key, tagHtml(lot, state, full), `wtag${focus ? ' focus' : ''}`);
+        setContent(t, `b|${lot.b.name}|${focus}|${JSON.stringify((lot.b.tags || [])[0] || null)}`, pillHtml(lot), `wtag${focus ? ' focus' : ''}`);
         t.el.dataset.lot = lot.id;
-        items.push({ t, lot, y: ROOF[lot.b.type] ?? 2.2, pri: priorityOf(lot, state) });
-      } else if (!lot.owned) {
-        const fits = placingZone && (placingZone === 'any' || placingZone === lot.zone);
+        items.push({ t, lot, y: ROOF[lot.b.type] ?? 2.2, pri: priorityOf(lot, state), kind: 'tag' });
+      } else if (focus || fitsZone(lot)) {
+        // deeds and free plots only while a building is in hand, or under the pointer
         const t = entry(tags, lot.id, 'wtag deed');
-        setContent(t, `d|${lot.price}|${fits}|${focus}`, `<span class="deed-k">DEED</span>${coins(lot.price)}`, `wtag deed${fits ? ' fits' : ''}${focus ? ' focus' : ''}`);
+        const html = lot.owned ? 'BUILD HERE' : `<span class="deed-k">DEED</span>${coins(lot.price)}`;
+        setContent(t, `d|${lot.owned}|${lot.price}|${focus}`, html, `wtag deed fits${lot.owned ? ' free' : ''}${focus ? ' focus' : ''}`);
         t.el.dataset.lot = lot.id;
-        items.push({ t, lot, y: 0.5, pri: focus ? 95 : fits ? 8 : 1 });
-      } else if (placingZone && (placingZone === 'any' || placingZone === lot.zone)) {
-        const t = entry(tags, lot.id, 'wtag deed');
-        setContent(t, 'free', 'BUILD HERE', 'wtag deed fits free');
-        t.el.dataset.lot = lot.id;
-        items.push({ t, lot, y: 0.5, pri: 9 });
+        items.push({ t, lot, y: 0.5, pri: focus ? 95 : 8, kind: 'deed' });
       }
     }
-
-    let shown = 0;
+    const said = new Set();
     for (const v of state.visitors || []) {
-      if (!v.bubble || shown >= (floor ? MAX_BUBBLES + 4 : MAX_BUBBLES)) continue;
-      shown++;
+      if (!v.bubble || said.has(v.bubble.text) || said.size >= (floor ? MAX_FLOOR_BUBBLES : MAX_BUBBLES)) continue;
+      said.add(v.bubble.text);
       const t = entry(bubbles, v.id, 'wbubble');
       setContent(t, `${v.bubble.text}|${v.bubble.tone}`, esc(v.bubble.text), `wbubble ${v.bubble.tone || 'info'}`);
-      items.push({ t, lot: v, y: 1.5, pri: 40 });
+      items.push({ t, lot: v, y: 1.5, pri: 25, kind: 'bubble' });
     }
+    return items;
+  }
 
-    // most important first; anything that collides with an already placed label is hidden
-    items.sort((a, b) => b.pri - a.pri);
+  function update(state, world) {
+    if (!world?.project) return;
+    for (const t of tags.values()) t.alive = false;
+    for (const t of bubbles.values()) t.alive = false;
+    const items = collect(state).sort((a, b) => b.pri - a.pri);
+
     // HUD cards count as already placed, so no label peeks out half-covered from under a panel
     const W = root.clientWidth || window.innerWidth;
     const origin = root.getBoundingClientRect();
     const panels = [...(root.parentElement?.querySelectorAll(PANELS) || [])].map((n) => n.getBoundingClientRect())
       .filter((r) => r.width > 0).map((r) => ({ x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height }));
     const placed = [];
-    const hits = (r, list) => list.some((q) => r.x < q.x + q.w + 3 && q.x < r.x + r.w + 3 && r.y < q.y + q.h + 2 && q.y < r.y + r.h + 2);
+    const hits = (r, list) => list.some((q) => r.x < q.x + q.w + 4 && q.x < r.x + r.w + 4 && r.y < q.y + q.h + 3 && q.y < r.y + r.h + 3);
+    let pills = 0;
     for (const it of items) {
       if (!it.t.w) { it.t.w = it.t.el.offsetWidth; it.t.h = it.t.el.offsetHeight; }
       const p = world.project(it.lot.x, groundHeight(it.lot.x, it.lot.z) + it.y, it.lot.z);
       const r = { x: p.x - it.t.w / 2, y: p.y - it.t.h, w: it.t.w, h: it.t.h };
       const off = !p.visible || r.x < 0 || r.x + r.w > W || r.y < 0;
-      // the selected / hovered lot may overlap other labels, but nothing hides under a panel
-      const show = !off && !hits(r, panels) && (it.pri >= 90 || !hits(r, placed));
-      if (show) placed.push(r);
+      const room = it.kind !== 'tag' || it.pri >= 90 || pills < MAX_TAGS;
+      const show = room && !off && !hits(r, panels) && !hits(r, placed);
+      if (show) { placed.push(r); if (it.kind === 'tag') pills++; }
       it.t.el.style.transform = `translate(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px)`;
       it.t.el.style.visibility = show ? 'visible' : 'hidden';
     }

@@ -13,6 +13,8 @@ const dayOf = (year, month, day = 1) => (year - 1) * 48 + month * 4 + day;
 // the steward over-harvests one hive in year 1 (it starves that winter) and one tall hive in year 2
 const GREEDY = { 1: ['M10'], 2: ['M4'] };
 
+const GREEDY3 = { 1: ['M10'], 3: ['M4'] };
+
 const SCENES = {
   // the cover: Lavender month of the second year, the street busy at mid-afternoon
   play: { charter: 'lavendervale', to: dayOf(2, 4, 1), hour: 14.5, select: 'S4', view: 'overview', screen: 'play', greedy: GREEDY },
@@ -26,6 +28,11 @@ const SCENES = {
   autumn: { charter: 'lavendervale', to: dayOf(1, 7, 2), hour: 12.5, select: 'M4', view: 'overview', screen: 'play', greedy: GREEDY },
   // midwinter: the hungry month
   winter: { charter: 'lavendervale', to: dayOf(1, 11, 2), hour: 11.5, select: 'M4', view: 'overview', screen: 'play', greedy: GREEDY },
+  // the same village a year later (third-year cover candidate): Lavender month, wedding season
+  play3: { charter: 'lavendervale', to: dayOf(3, 4, 1), hour: 14.5, select: 'S4', view: 'overview', screen: 'play', greedy: GREEDY3 },
+  floor3: { charter: 'lavendervale', to: dayOf(3, 4, 1), hour: 13.2, select: 'S4', view: 'floor', screen: 'floor', mode: 'floor', greedy: GREEDY3 },
+  title3: { charter: 'lavendervale', to: dayOf(3, 4, 2), hour: 17.6, view: 'title', screen: 'title', mode: 'title', greedy: GREEDY3 },
+  profit3: { charter: 'lavendervale', to: dayOf(3, 5, 1), hour: 6.2, view: 'overview', screen: 'profit', mode: 'profit', greedy: GREEDY3 },
   // almanac over the village
   almanac: { charter: 'lavendervale', to: dayOf(2, 4, 2), hour: 12, view: 'overview', screen: 'almanac', mode: 'almanac', greedy: GREEDY },
 };

@@ -2,7 +2,7 @@
 // Everything the player checks every few seconds lives here, in one row, nowhere else.
 
 import { icon, weatherIcon, starRow } from './drawnIcons.js';
-import { signed, clock, setText, el, esc } from './numberFormat.js';
+import { signed, clock, setText, el } from './numberFormat.js';
 
 const SEASON_COLORS = ['#7cc35a', '#f2b632', '#e0793a', '#8cb8d9'];
 const STOCK = [
@@ -45,6 +45,7 @@ export function createMoneyTimeStockStrip(actions) {
     <div class="strip-cell strip-time">
       <span class="dial-slot"></span>
       <span class="time-text"><b class="time-date"></b><span class="time-clock"></span></span>
+      <span class="frost hidden">${icon('frost', 'ico frost-ico')}<span><small>FROST IN</small><b></b></span></span>
     </div>
     <div class="strip-cell strip-weather">
       <span class="wx-now"></span>
@@ -60,7 +61,7 @@ export function createMoneyTimeStockStrip(actions) {
   const $ = (s) => root.querySelector(s);
   const parts = {
     moneyValue: $('.money-value'), moneyToday: $('.money-today'), dial: $('.dial-slot'), date: $('.time-date'),
-    clock: $('.time-clock'), wxNow: $('.wx-now'), wxName: $('.wx-name'), wxNext: $('.wx-next'), stars: $('.strip-stars'),
+    clock: $('.time-clock'), frost: $('.frost'), wxNow: $('.wx-now'), wxName: $('.wx-name'), wxNext: $('.wx-next'), stars: $('.strip-stars'),
   };
   const chips = Object.fromEntries(STOCK.map((g) => [g.id, root.querySelector(`[data-good="${g.id}"]`)]));
   const speedButtons = [...root.querySelectorAll('.spd')];
@@ -91,7 +92,15 @@ export function createMoneyTimeStockStrip(actions) {
     once('wx', `${w.id}|${tm.id}`, () => {
       parts.wxNow.innerHTML = weatherIcon(w, 'ico wx-big');
       parts.wxName.textContent = w.name || '';
-      parts.wxNext.innerHTML = `then ${weatherIcon(tm, 'ico wx-small')}<span>${esc(tm.name || '')}</span>`;
+      parts.wxNext.innerHTML = `then ${weatherIcon(tm, 'ico wx-small')}`;
+      parts.wxNext.title = `Tomorrow: ${tm.name || ''}`;
+    });
+    // the countdown that frames the winter-stores decision: days until the Frost month
+    const frostIn = t.season === 'winter' ? null : t.frostIn;
+    once('frost', frostIn, (d) => {
+      parts.frost.classList.toggle('hidden', !(d > 0));
+      parts.frost.classList.toggle('near', d > 0 && d <= 8);
+      parts.frost.querySelector('b').textContent = `${d} ${d === 1 ? 'DAY' : 'DAYS'}`;
     });
     const s = state.stock || {};
     for (const g of STOCK) {

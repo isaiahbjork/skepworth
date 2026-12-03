@@ -68,58 +68,66 @@ export function buildStall(kit, lv) {
   return {};
 }
 
+// where tea drinkers sit, in tea-room local space: three tables, a seat in front and behind each
+export const TEA_TABLES = [-0.95, 0, 0.95];
+export const TEA_SEATS = TEA_TABLES.flatMap((x) => [[x, 1.2, Math.PI], [x, 0.5, 0]]);
+
 export function buildTearoom(kit, lv) {
-  const wz = -0.6;
+  const wz = -0.78;
   // the cottage: powder-blue walls, cream corners, a rosy roof and a chimney
-  kit.box('#f3e6cc', 2.25, 0.12, 1.55, 0, -0.04, wz);
-  kit.box('#8fc4e6', 2.1, 1.2, 1.4, 0, 0.08, wz);
-  for (const x of [-1.05, 1.05]) for (const z of [wz - 0.7, wz + 0.7]) kit.box(PAL.cream, 0.1, 1.2, 0.1, x, 0.08, z, { vary: 0 });
-  kit.gable('#e2735a', 2.45, 0.95, 1.75, 0, 1.28, wz);
-  kit.box('#c4583a', 0.28, 0.7, 0.28, 0.7, 1.6, wz - 0.3);
-  kit.box('#e6d4b6', 0.34, 0.06, 0.34, 0.7, 2.3, wz - 0.3);
+  kit.box('#f3e6cc', 2.25, 0.12, 1.32, 0, -0.04, wz);
+  kit.box('#8fc4e6', 2.1, 1.2, 1.15, 0, 0.08, wz);
+  for (const x of [-1.05, 1.05]) for (const z of [wz - 0.58, wz + 0.58]) kit.box(PAL.cream, 0.1, 1.2, 0.1, x, 0.08, z, { vary: 0 });
+  kit.gable('#e2735a', 2.45, 0.9, 1.5, 0, 1.28, wz);
+  kit.box('#c4583a', 0.28, 0.7, 0.28, 0.7, 1.55, wz - 0.25);
+  kit.box('#e6d4b6', 0.34, 0.06, 0.34, 0.7, 2.25, wz - 0.25);
   // the bay window: three glazed faces under a little lead roof
   const bay = lv >= 3 ? 1.0 : 0.85;
-  kit.box(PAL.cream, bay, 0.3, 0.45, -0.45, 0.08, wz + 0.88);
-  kit.window(bay * 0.8, 0.55, -0.45, 0.42, wz + 1.1);
-  for (const s of [-1, 1]) kit.window(0.3, 0.55, -0.45 + s * bay * 0.5, 0.42, wz + 0.88, { ry: s * Math.PI / 2 });
-  kit.box(PAL.cream, bay + 0.08, 0.08, 0.5, -0.45, 1.0, wz + 0.88);
-  kit.pyramid('#7d8aa0', bay + 0.12, 0.22, 0.52, -0.45, 1.08, wz + 0.88);
-  // the door, a round tea-cup sign, and window boxes of pink flowers
-  kit.box('#e2735a', 0.4, 0.8, 0.05, 0.55, 0.08, wz + 0.71);
-  kit.box(PAL.cream, 0.5, 0.06, 0.12, 0.55, 0.9, wz + 0.75);
-  kit.window(0.32, 0.34, -0.7, 0.55, wz - 0.71, { ry: Math.PI });
+  const bz = wz + 0.75;
+  kit.box(PAL.cream, bay, 0.3, 0.36, -0.45, 0.08, bz);
+  kit.window(bay * 0.8, 0.55, -0.45, 0.42, bz + 0.18);
+  for (const sd of [-1, 1]) kit.window(0.24, 0.55, -0.45 + sd * bay * 0.5, 0.42, bz, { ry: sd * Math.PI / 2 });
+  kit.box(PAL.cream, bay + 0.08, 0.08, 0.42, -0.45, 1.0, bz);
+  kit.pyramid('#7d8aa0', bay + 0.12, 0.22, 0.44, -0.45, 1.08, bz);
+  // the door, a round tea-cup sign, and a window box of pink flowers
+  kit.box('#e2735a', 0.4, 0.8, 0.05, 0.55, 0.08, wz + 0.59);
+  kit.box(PAL.cream, 0.5, 0.06, 0.12, 0.55, 0.9, wz + 0.63);
+  kit.window(0.32, 0.34, -0.7, 0.55, wz - 0.59, { ry: Math.PI });
   kit.window(0.3, 0.3, 1.05, 0.55, wz, { ry: Math.PI / 2 });
-  kit.box(PAL.woodDark, 0.04, 0.04, 0.35, 0.95, 1.05, wz + 0.88);
-  kit.cyl(PAL.cream, 0.17, 0.17, 0.04, 0.95, 0.85, wz + 1.06, { rx: Math.PI / 2, seg: 14, vary: 0 });
-  kit.cyl('#5aa9e6', 0.08, 0.06, 0.05, 0.95, 0.85, wz + 1.1, { rx: Math.PI / 2, seg: 10, vary: 0 });
-  for (let k = 0; k < 5; k++) kit.ball(kit.winter ? '#e8eef2' : k % 2 ? '#f39ab4' : '#fff0f5', 0.07, -0.73 + k * 0.14, 0.42, wz + 1.18, { seg: 6, rings: 5 });
-  // tables out front, each under a parasol
-  const tables = lv === 1 ? [[0.75, 0.75]] : [[-0.85, 0.9], [0.75, 0.75]];
+  kit.box(PAL.woodDark, 0.04, 0.04, 0.3, 0.98, 1.05, wz + 0.72);
+  kit.cyl(PAL.cream, 0.17, 0.17, 0.04, 0.98, 0.85, wz + 0.88, { rx: Math.PI / 2, seg: 14, vary: 0 });
+  kit.cyl('#5aa9e6', 0.08, 0.06, 0.05, 0.98, 0.85, wz + 0.92, { rx: Math.PI / 2, seg: 10, vary: 0 });
+  for (let k = 0; k < 5; k++) kit.ball(kit.winter ? '#e8eef2' : k % 2 ? '#f39ab4' : '#fff0f5', 0.07, -0.73 + k * 0.14, 0.42, bz + 0.26, { seg: 6, rings: 5 });
+  // the tea garden: three tables with a chair in front and behind, parasols leaning back
   const shades = ['#f4a7b9', '#9ed9c5', '#f7e08b'];
-  tables.forEach(([x, z], i) => {
-    kit.cyl(PAL.white, 0.27, 0.27, 0.04, x, 0.45, z, { seg: 14, vary: 0 });
+  TEA_TABLES.forEach((x, i) => {
+    const z = 0.85;
+    kit.cyl(PAL.white, 0.24, 0.24, 0.04, x, 0.45, z, { seg: 14, vary: 0 });
     kit.cyl('#9a9a9a', 0.03, 0.05, 0.45, x, 0, z, { seg: 6, vary: 0 });
-    for (const dx of [-0.36, 0.36]) {
-      kit.box(PAL.white, 0.2, 0.04, 0.2, x + dx, 0.28, z, { vary: 0 });
-      kit.box(PAL.white, 0.04, 0.28, 0.2, x + dx * 1.3, 0.28, z, { vary: 0 });
+    for (const dz of [-0.36, 0.36]) {
+      kit.box(PAL.white, 0.2, 0.04, 0.2, x, 0.26, z + dz, { vary: 0 });
+      kit.box(PAL.white, 0.2, 0.26, 0.04, x, 0.26, z + dz * 1.32, { vary: 0 });
     }
-    kit.cyl('#e6e6e6', 0.02, 0.02, 1.1, x, 0.45, z, { seg: 4, vary: 0 });
-    kit.cone(kit.winter ? '#fbfdff' : shades[i % 3], 0.6, 0.3, x, 1.35, z, { seg: 8 });
-    kit.ball(PAL.white, 0.05, x, 1.66, z, { vary: 0 });
-    kit.cyl('#f8f4ec', 0.04, 0.03, 0.06, x + 0.08, 0.49, z + 0.05, { seg: 6, vary: 0 });
+    kit.cyl('#f8f4ec', 0.04, 0.03, 0.06, x + 0.07, 0.49, z + 0.05, { seg: 6, vary: 0 });
+    kit.cyl('#f8f4ec', 0.04, 0.03, 0.06, x - 0.08, 0.49, z - 0.04, { seg: 6, vary: 0 });
+    if (lv >= 2 || i === 1) {
+      kit.cyl('#e6e6e6', 0.02, 0.02, 1.35, x + 0.2, 0, z - 0.55, { seg: 4, vary: 0 });
+      kit.cone(kit.winter ? '#fbfdff' : shades[i % 3], 0.4, 0.22, x + 0.2, 1.3, z - 0.55, { seg: 8 });
+      kit.ball(PAL.white, 0.04, x + 0.2, 1.53, z - 0.55, { vary: 0 });
+    }
   });
   if (lv >= 2) {
-    // a white picket fence round the garden tables
-    for (let i = 0; i < 13; i++) kit.box(PAL.white, 0.06, 0.32, 0.05, -1.3 + i * 0.217, 0, 1.38, { vary: 0 });
-    kit.box(PAL.white, 2.7, 0.05, 0.04, 0, 0.22, 1.38, { vary: 0 });
+    // a white picket fence round the tea garden
+    for (let i = 0; i < 13; i++) kit.box(PAL.white, 0.06, 0.3, 0.05, -1.3 + i * 0.217, 0, 1.46, { vary: 0 });
+    kit.box(PAL.white, 2.7, 0.05, 0.04, 0, 0.2, 1.46, { vary: 0 });
   }
   if (lv >= 3) {
     // lanterns and bunting along the eaves
-    bunting(kit, -1.15, wz + 0.82, 1.15, wz + 0.82, 1.25, 0.1, 10);
-    kit.box('#3d3d3d', 0.03, 0.25, 0.03, 0.15, 0.95, wz + 0.8);
-    kit.box('#ffcf6e', 0.12, 0.15, 0.12, 0.15, 0.8, wz + 0.8, { mat: 'lamp', vary: 0 });
+    bunting(kit, -1.15, wz + 0.7, 1.15, wz + 0.7, 1.25, 0.1, 10);
+    kit.box('#3d3d3d', 0.03, 0.25, 0.03, 0.15, 0.95, wz + 0.68);
+    kit.box('#ffcf6e', 0.12, 0.15, 0.12, 0.15, 0.8, wz + 0.68, { mat: 'lamp', vary: 0 });
   }
-  return { seats: tables };
+  return {};
 }
 
 export function buildMarketHall(kit, lv) {

@@ -7,13 +7,14 @@ import { LOTS, lotById } from '../data/lots.js';
 import { groundHeight } from '../sim/layout.js';
 
 const DEG = Math.PI / 180;
-const HUD_TOP = 0.075;     // share of canvas height under the top strip
-const HUD_BOTTOM = 0.165;  // share under the bottom build bar
+// the clear band the HUD leaves for the village: below the top strip and rule banner, above the
+// build bar, and left of the inspector card
+const BAND = { top: 0.12, bottom: 0.2, left: 0.01, right: 0.78 };
 const DIST = 140;          // how far back the eye sits (orthographic, so only clipping cares)
 
 // world boxes each framed view must show
-const VILLAGE_BOX = { x0: -13.0, x1: 13.4, z0: -13.3, z1: 8.3, y0: 0, y1: 2.6 };
-const STREET_BOX = { x0: -16.5, x1: 13.6, z0: -5.3, z1: 8.3, y0: 0, y1: 2.4 };
+const VILLAGE_BOX = { x0: -17.2, x1: 14.0, z0: -13.7, z1: 8.7, y0: 0, y1: 3.0 };
+const STREET_BOX = { x0: -16.8, x1: 13.8, z0: -5.4, z1: 8.6, y0: 0, y1: 2.6 };
 
 const tmpV = new THREE.Vector3();
 const right = new THREE.Vector3();
@@ -41,13 +42,14 @@ function fitBox(box, yaw, pitch, aspect, band) {
     rx0 = Math.min(rx0, r); rx1 = Math.max(rx1, r);
     uy0 = Math.min(uy0, u); uy1 = Math.max(uy1, u);
   }
-  const usable = 1 - band.top - band.bottom;
-  const half = Math.max((uy1 - uy0) / (2 * usable), (rx1 - rx0) / (2 * aspect * band.width));
-  // the band's centre sits above the canvas middle when the bottom bar is taller than the top strip
-  const bandMid = (band.bottom - band.top); // in units of half-height
-  const midR = (rx0 + rx1) / 2;
-  const midU = (uy0 + uy1) / 2 - bandMid * half;
-  const target = new THREE.Vector3(cx, cy, cz).addScaledVector(right, midR).addScaledVector(up, midU);
+  const usableH = 1 - band.top - band.bottom, usableW = band.right - band.left;
+  const half = Math.max((uy1 - uy0) / (2 * usableH), (rx1 - rx0) / (2 * aspect * usableW));
+  // shift so the box's middle lands on the middle of the clear band, not of the canvas
+  const bandU = (band.bottom - band.top) * half;
+  const bandR = (band.left + band.right - 1) * half * aspect;
+  const target = new THREE.Vector3(cx, cy, cz)
+    .addScaledVector(right, (rx0 + rx1) / 2 - bandR)
+    .addScaledVector(up, (uy0 + uy1) / 2 - bandU);
   return { target, half };
 }
 
@@ -63,8 +65,8 @@ export function createCameraViews(camera) {
 
   function goal(name, lotId) {
     if (name === 'street') {
-      const yaw = 22 * DEG, pitch = 33 * DEG;
-      return { yaw, pitch, ...fitBox(STREET_BOX, yaw, pitch, aspect, { top: HUD_TOP, bottom: HUD_BOTTOM, width: 1.0 }) };
+      const yaw = 18 * DEG, pitch = 33 * DEG;
+      return { yaw, pitch, ...fitBox(STREET_BOX, yaw, pitch, aspect, BAND) };
     }
     if (name === 'floor') {
       const lot = lotById(lotId) || LOTS[0];
@@ -81,8 +83,8 @@ export function createCameraViews(camera) {
       const yaw = 24 * DEG, pitch = 21 * DEG;
       return { yaw, pitch, target: new THREE.Vector3(-1.5, 1.6, -1.0), half: 7.2 };
     }
-    const yaw = (tune.yaw ?? 22) * DEG, pitch = (tune.pitch ?? 37) * DEG;
-    return { yaw, pitch, ...fitBox(VILLAGE_BOX, yaw, pitch, aspect, { top: HUD_TOP, bottom: HUD_BOTTOM, width: 0.98 }) };
+    const yaw = (tune.yaw ?? 16) * DEG, pitch = (tune.pitch ?? 44) * DEG;
+    return { yaw, pitch, ...fitBox(VILLAGE_BOX, yaw, pitch, aspect, BAND) };
   }
 
   function apply() {
@@ -142,5 +144,5 @@ export function createCameraViews(camera) {
     apply();
   }
 
-  return { view, update, setAspect, get name() { return viewName; }, get target() { return cur.target; } };
+  return { view, update, setAspect, get name() { return viewName; }, get target() { return cur.target; }, get half() { return cur.half; } };
 }

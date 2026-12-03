@@ -7,6 +7,7 @@ import { stewardDawn } from './sim/autoKeeper.js';
 import { createWorld } from './scene/createWorld.js';
 import { createHud } from './ui/createHud.js';
 import { stageShot } from './shots.js';
+import { soundsFollowTheVillage, wakeAudioOnFirstGesture, thunk, monthBell, toggleMute } from './audio/coinsAndBeeHum.js';
 
 const SECONDS_PER_HOUR = 3; // at 1x a village day (06:00-20:00) lasts 42 seconds
 
@@ -83,6 +84,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (s.buildType) {
     if (!lot.owned && s.money >= lot.price + act.costToBuild(s, s.buildType)) act.buyLot(s, id);
     if (act.canBuildOn(lot, s.buildType) && act.build(s, s.buildType, id)) {
+      thunk();
       if (!e.shiftKey) s.buildType = null;
       s.selected = id;
       return;
@@ -95,8 +97,10 @@ window.addEventListener('keydown', (e) => {
   if (e.defaultPrevented) return;
   if (e.key === 'Escape') actions.close();
   if (e.key === 'p' || e.key === 'P') demo = !demo;
+  if (e.key === 'm' || e.key === 'M') toggleMute();
 });
 window.addEventListener('resize', () => world.resize());
+if (!params.get('shot')) wakeAudioOnFirstGesture();
 
 const status = document.getElementById('status');
 let prev = performance.now();
@@ -112,6 +116,7 @@ function frame(now) {
       status.textContent = `${s.time.monthName} day ${s.time.dayOfMonth}, year ${s.time.year}: ${Math.round(s.money)} coin`;
     }
     if (res === 'month') {
+      monthBell();
       if (demo) s.mode = 'play';
       else hud.show('profit');
     }
@@ -119,6 +124,7 @@ function frame(now) {
   }
   world.update(s, dt);
   hud.update(s, world);
+  soundsFollowTheVillage(s);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

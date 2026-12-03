@@ -67,17 +67,29 @@ function goalBox(state) {
     <span class="lp-goal-n"><b>${Math.round(p * 100)}%</b> · worth ${coins(state.worth || 0)}${g.target ? ' of ' + coins(g.target) : ''}</span></div>`;
 }
 
+function finalWord(state) {
+  const won = (state.medals || []).filter((x) => x.got).length;
+  return `<b>THREE YEARS DONE.</b> Skepworth is worth ${coins(state.worth || 0)}. <span>${won} of ${(state.medals || []).length} medals · ${(state.stars || 0).toFixed(1)} stars${state.goal ? ` · goal ${Math.round((state.goal.progress || 0) * 100)}%` : ''}</span>`;
+}
+
 export function createProfitScreen(actions) {
   const root = el('div', 'screen profit-screen off');
   root.innerHTML = '<div class="ledger-page card"></div>';
   const page = root.firstElementChild;
   let lastKey = '';
-  root.addEventListener('click', (e) => { if (e.target.closest('[data-act="continue"]')) actions.close?.(); });
+  let ended = false;
+  // after the last month of the run the button goes back to the title instead of on to next month
+  root.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-act="continue"]')) return;
+    if (ended && actions.title) actions.title();
+    else actions.close?.();
+  });
 
   function update(state) {
     const months = state.ledger?.months || [];
     const m = months.at(-1);
-    const key = `${months.length}|${m?.net}|${m?.lines?.length}|${Math.round((state.goal?.progress || 0) * 100)}`;
+    ended = state.mode === 'ended';
+    const key = `${months.length}|${m?.net}|${m?.lines?.length}|${Math.round((state.goal?.progress || 0) * 100)}|${ended}`;
     if (key === lastKey) return;
     lastKey = key;
     if (!m) {
@@ -98,7 +110,7 @@ export function createProfitScreen(actions) {
 
     page.innerHTML = `
       <div class="lp-head">
-        <div class="lp-title"><small>THE SKEPWORTH LEDGER</small><b>${esc(m.monthName)}, Year ${m.year}</b>
+        <div class="lp-title"><small>${ended ? 'THE RUN IS OVER · FINAL LEDGER' : 'THE SKEPWORTH LEDGER'}</small><b>${esc(m.monthName)}, Year ${m.year}</b>
           <span>income <b class="good">${coins(m.income)}</b> − costs <b class="bad">${coins(m.costs)}</b></span></div>
         <div class="lp-big ${profit ? 'good' : 'bad'}"><small>${profit ? 'PROFIT' : 'LOSS'}</small>${signed(m.net)}</div>
       </div>
@@ -115,8 +127,8 @@ export function createProfitScreen(actions) {
             ${avoid.list.slice(0, 3).map((a) => `<div class="lp-avoid-row"><span>${esc(a.text)}</span><b>${esc(a.fix || '')}</b><em>−${coins(Math.abs(a.cost || 0))}</em></div>`).join('')}</div>` : ''}
         </section>
       </div>
-      <div class="lp-foot"><div class="lp-next">${forecast(m)}</div>
-        <button class="tbtn gold lp-continue" data-act="continue">CONTINUE<kbd>ESC</kbd></button></div>`;
+      <div class="lp-foot"><div class="lp-next">${ended ? finalWord(state) : forecast(m)}</div>
+        <button class="tbtn gold lp-continue" data-act="continue">${ended ? 'TO THE TITLE' : 'CONTINUE<kbd>ESC</kbd>'}</button></div>`;
   }
 
   return { el: root, update };

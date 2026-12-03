@@ -138,7 +138,10 @@ export function createCoinsFlyToTheTill(layer, strip) {
     if (shown == null || Math.abs(target - shown) > 50000) shown = target;
     else shown += (target - shown) * Math.min(1, dt * 9);
     const txt = coins(Math.abs(target - shown) < 0.5 ? target : shown);
-    if (strip.moneyEl.textContent !== txt) strip.moneyEl.textContent = txt;
+    if (strip.moneyEl.textContent !== txt) {
+      strip.moneyEl.textContent = txt;
+      strip.moneyEl.classList.toggle('long', txt.length >= 7); // 100,000 and up, or −10,000 and down
+    }
   }
 
   return { update };

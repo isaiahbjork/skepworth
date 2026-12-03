@@ -23,17 +23,30 @@ function customersAt(state, lot) {
     .sort((a, b) => a.d - b.d).map((e) => e.v);
 }
 
+const DOING = { walk: 'walking in', queue: 'in the queue', buy: 'at the counter', sit: 'at a table', leave: 'leaving' };
+
+// what a visitor will pay: the sim's figure once they reach the counter, else their purse x the fair price
+function purseOf(state, v) {
+  if (v.pay) return v.pay;
+  const fair = state.fair?.[v.wants];
+  const purse = VISITOR_KINDS[v.kind]?.purse;
+  return fair && purse ? fair * purse : 0;
+}
+
 function customerRow(state, v) {
   const kind = VISITOR_KINDS[v.kind]?.name || v.kind;
   const price = state.prices?.[v.wants];
-  const dear = price != null && !!v.pay && v.pay < price;
+  const pay = purseOf(state, v);
+  const dear = price != null && pay > 0 && pay < price;
   const said = v.saw || (dear ? 'Too dear!' : '');
-  const tone = /dear|long|no |sold out/i.test(said) ? 'bad' : said ? 'good' : '';
-  return `<div class="crow">${moodFace(v.mood ?? 0, 'ico crow-mood')}
+  const tone = /dear|long|no |sold out/i.test(said) ? 'bad' : said ? 'good' : 'quiet';
+  // until the sim gives a mood, the face reads the price against the purse
+  const mood = v.mood || v.saw ? v.mood ?? 0 : dear ? -0.6 : pay ? 0.6 : 0;
+  return `<div class="crow">${moodFace(mood, 'ico crow-mood')}
     <span class="crow-who"><b>${esc(v.name || 'Visitor')}</b><small style="color:${esc(v.color || '')}">${esc(kind)}</small></span>
     <span class="crow-want">${v.wants ? goodIcon(v.wants) : ''}${esc(short(v.wants || ''))}</span>
-    <span class="crow-pay ${dear ? 'bad' : ''}"><small>will pay</small>${v.pay ? Number(v.pay).toFixed(1) : '—'}</span>
-    <span class="crow-said ${tone}">${esc(said)}</span></div>`;
+    <span class="crow-pay ${dear ? 'bad' : ''}"><small>will pay</small>${pay ? pay.toFixed(1) : '—'}</span>
+    <span class="crow-said ${tone}">${esc(said || DOING[v.state] || '')}</span></div>`;
 }
 
 function staffRow(s) {

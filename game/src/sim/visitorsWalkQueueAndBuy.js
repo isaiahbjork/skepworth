@@ -90,6 +90,9 @@ function nextStop(s, v) {
     }
     v.wants = good;
     v.target = best.id;
+    // what they will pay for it, and how they feel about your price before they reach the counter
+    v.pay = Math.round(s.fair[good] * v.purse * 10) / 10;
+    v.mood = Math.max(-1, Math.min(1, (v.pay - s.prices[good]) / Math.max(0.1, s.fair[good])));
     const door = doorOf(best);
     v.path = [{ x: best.x + between(s.rng, -0.6, 0.6), z: LANE_Z + v.lane * 0.6 }, door];
     v.state = 'walk';
@@ -214,7 +217,7 @@ function finishPurchase(s, v, lot) {
     s.today.turnedAway.soldOut += 1;
     s.today.soldOutBy[good] = (s.today.soldOutBy[good] ?? 0) + 1;
     s.month.turnedSoldOut += 1;
-    s.month.lostToSoldOut += fair;
+    s.month.lostToSoldOut += fair * 0.35;
     b.soldOutAt = b.soldOutAt ?? s.time.hour;
   } else if (price > willPay) {
     say(s, v, 'Too dear!', 'bad');
@@ -225,7 +228,7 @@ function finishPurchase(s, v, lot) {
     // a "Too dear!" only costs you when the goods then sit unsold on the shelf
     if (stockOf(s, good) > 12) {
       s.month.turnedPrice += 1;
-      s.month.lostToPrice += Math.min(price, fair) * qty;
+      s.month.lostToPrice += Math.min(price, fair) * 0.5;
       b.tooDear = (b.tooDear ?? 0) + 1;
     }
   } else {

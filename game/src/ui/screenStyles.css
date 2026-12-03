@@ -150,6 +150,7 @@
 .crow-pay { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--serif); font-weight: 800; font-size: 1.25rem; line-height: 1; }
 .crow-pay small { font-family: var(--cond); font-size: 0.75rem; font-weight: 600; color: var(--ink-2); }
 .crow-said { font-weight: 700; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crow-said.quiet { font-weight: 600; color: var(--ink-2); font-style: italic; }
 .frow { display: grid; grid-template-columns: 1.5rem 1fr auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 0.35rem; font-size: 1rem;
   padding: 0.2rem 0; border-bottom: 0.1rem dashed var(--edge); }
 .frow .ico { width: 1.5rem; height: 1.5rem; grid-row: span 2; }

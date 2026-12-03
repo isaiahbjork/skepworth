@@ -18,6 +18,7 @@ import { createChimneySmoke } from './chimneySmoke.js';
 import { createRainAndSnow } from './rainAndSnow.js';
 import { createWildGrassAndFlowers } from './wildGrassAndFlowers.js';
 import { createLandmarksOnTheHills } from './landmarksOnTheHills.js';
+import { createCrowdGlowOnTheLane } from './crowdGlowOnTheLane.js';
 
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -40,6 +41,7 @@ export function createWorld(canvas) {
   const pads = createLotPadsAndDeeds(scene);
   const buildings = createBuildingsOnLots(scene);
   const visitors = createVisitorsWalkTheLane(scene);
+  const crowdGlow = createCrowdGlowOnTheLane(scene);
   const bees = createBeesFlyToBloom(scene);
   const coins = createCoinsPopAboveTills(scene);
   const smoke = createChimneySmoke(scene);
@@ -75,9 +77,10 @@ export function createWorld(canvas) {
     pads.animate(elapsed);
     buildings.sync(state);
     buildings.animate(state, elapsed, dt);
-    visitors.update(state, dt, elapsed);
-    bees.update(state, { hives: buildings.hives(state, hiveList) }, elapsed);
-    coins.update(state, dt);
+    visitors.update(state, dt, elapsed, cameraViews.half);
+    crowdGlow.update(state, dt, dusk);
+    bees.update(state, { hives: buildings.hives(state, hiveList), viewHalf: cameraViews.half }, elapsed);
+    coins.update(state, dt, cameraViews.half);
     smoke.update(buildings, state, dt);
     cameraViews.update(dt);
     weather.update(state, dt, elapsed, cameraViews.target);

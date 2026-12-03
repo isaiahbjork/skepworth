@@ -31,7 +31,7 @@ export function lostToRival(s, good) {
   const r = s.rival;
   r.took += 1;
   r.tookMonth += 1;
-  recordLoss(s, 'rival', `Combe Hollow took ${r.tookMonth} of your visitors`, `prices at or under theirs (jars ${r.prices.jars})`, s.fair[good] * 1.5);
+  recordLoss(s, 'rival', `Combe Hollow took ${r.tookMonth} of your visitors`, `prices at or under theirs (jars ${r.prices.jars})`, s.fair[good] * 0.6);
   return true;
 }
 
