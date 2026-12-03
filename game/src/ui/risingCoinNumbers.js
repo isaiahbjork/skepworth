@@ -3,7 +3,7 @@
 // age on the game clock (state.clock - fx.t0, in game-hours), so they move with the game's speed,
 // hold still when it pauses, and a staged screenshot shows every recent sale at its own height.
 
-import { groundHeight } from '../sim/layout.js';
+import { groundHeight } from '../sim/hillAndHighStreetLayout.js';
 import { esc, el } from './numberFormat.js';
 
 const LIFE_HOURS = 1.0;   // a number rises for one game-hour (3 s at 1x)

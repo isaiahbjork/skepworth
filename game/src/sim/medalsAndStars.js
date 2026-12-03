@@ -1,7 +1,7 @@
 // Stars rise with visitors who leave happy and fall with every "Too dear!" and sold-out shelf;
 // more stars bring more visitors and a higher fair price. Medals are checked every dusk.
 
-import { MEDALS } from '../data/medals.js';
+import { MEDALS } from '../data/thirtyKeeperMedals.js';
 import { GOAL } from './createVillage.js';
 
 export function updateStars(s) {

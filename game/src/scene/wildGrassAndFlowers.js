@@ -3,8 +3,8 @@
 // bought the wild plants on that lot are cleared; winter flattens them under the snow.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { LOTS } from '../data/lots.js';
-import { groundHeight, LANE_Z } from '../sim/layout.js';
+import { LOTS } from '../data/thirtyFiveHoneycombLots.js';
+import { groundHeight, LANE_Z } from '../sim/hillAndHighStreetLayout.js';
 import { seeded } from './toyKit.js';
 
 const dummy = new THREE.Object3D();

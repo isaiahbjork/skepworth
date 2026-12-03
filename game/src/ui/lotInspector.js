@@ -2,9 +2,9 @@
 // offers. Hives show winter stores against need and how much honey to leave; shops show price
 // against the fair price, the queue and the staff; every building offers its next upgrade.
 
-import { BUILDINGS, GROUPS } from '../data/buildings.js';
-import { ROLES } from '../data/staff.js';
-import { HONEYS } from '../data/honeys.js';
+import { BUILDINGS, GROUPS } from '../data/eighteenBuildingsThreeLevels.js';
+import { ROLES } from '../data/sixStaffRoles.js';
+import { HONEYS } from '../data/sixHoneys.js';
 import { buildingIcon } from './buildingIcons.js';
 import { icon, goodIcon, GOODS } from './drawnIcons.js';
 import { coins, signed, pct, el, esc } from './numberFormat.js';

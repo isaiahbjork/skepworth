@@ -2,9 +2,9 @@
 // three level names; which flower blooms in which month; what each kind of visitor wants and
 // will pay; and the thirty medals, won or still to win.
 
-import { BUILDINGS, BUILD_ORDER, GROUPS } from '../data/buildings.js';
-import { MONTHS } from '../data/months.js';
-import { VISITOR_KINDS } from '../data/visitors.js';
+import { BUILDINGS, BUILD_ORDER, GROUPS } from '../data/eighteenBuildingsThreeLevels.js';
+import { MONTHS } from '../data/twelveBloomMonths.js';
+import { VISITOR_KINDS } from '../data/eightVisitorKinds.js';
 import { buildingIcon } from './buildingIcons.js';
 import { icon, goodIcon } from './drawnIcons.js';
 import { coins, el, esc } from './numberFormat.js';

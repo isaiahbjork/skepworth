@@ -2,8 +2,8 @@
 // closes the books into a profit page, and lists the month's avoidable losses with what would have
 // avoided each one and what it cost.
 
-import { MONTHS, GOODS } from '../data/months.js';
-import { BUILDINGS } from '../data/buildings.js';
+import { MONTHS, GOODS } from '../data/twelveBloomMonths.js';
+import { BUILDINGS } from '../data/eighteenBuildingsThreeLevels.js';
 import { blankDay, blankMonth, blankToday } from './createVillage.js';
 
 let fxSeq = 1;

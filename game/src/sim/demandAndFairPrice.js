@@ -2,9 +2,9 @@
 // summer flow, candles dear at midwinter), with events, and with the village's stars. How many
 // visitors come moves with the month, the weather, the coach stop, your shops and your stars.
 
-import { MONTHS, BASE_PRICE } from '../data/months.js';
-import { BUILDINGS } from '../data/buildings.js';
-import { WEATHERS } from '../data/weathers.js';
+import { MONTHS, BASE_PRICE } from '../data/twelveBloomMonths.js';
+import { BUILDINGS } from '../data/eighteenBuildingsThreeLevels.js';
+import { WEATHERS } from '../data/tenWeathers.js';
 
 export function refreshFairPrices(s) {
   const m = MONTHS[s.time.month];

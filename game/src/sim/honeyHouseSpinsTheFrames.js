@@ -2,10 +2,10 @@
 // Honey House the frames are spun whole (full yield, a little wax) up to what it can spin in a day;
 // whatever it cannot spin waits on the hive. Without one the comb is crushed (60% yield, more wax).
 
-import { BUILDINGS } from '../data/buildings.js';
+import { BUILDINGS } from '../data/eighteenBuildingsThreeLevels.js';
 import { hiveLots, KG_PER_JAR } from './hivesMakeAndEatHoney.js';
 import { workFactor } from './staffAndWages.js';
-import { HONEYS } from '../data/honeys.js';
+import { HONEYS } from '../data/sixHoneys.js';
 
 // a blend's premium: each flower's honey premium weighted by its share
 export function premiumOf(mix) {

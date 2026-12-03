@@ -1,6 +1,6 @@
 // The village clock: days run 06:00 to 20:00, four days a month, twelve bee-months a year.
 
-import { MONTHS, monthOf, DAYS_PER_MONTH, YEARS } from '../data/months.js';
+import { MONTHS, monthOf, DAYS_PER_MONTH, YEARS } from '../data/twelveBloomMonths.js';
 
 export const DAY_START = 6;
 export const DAY_END = 20;

@@ -2,7 +2,7 @@
 // casks that age for weeks before they sell, the bakehouse turns honey into cakes. Each needs staff
 // and its inputs; a works with nothing to work on stands idle (and says so on its tag).
 
-import { BUILDINGS } from '../data/buildings.js';
+import { BUILDINGS } from '../data/eighteenBuildingsThreeLevels.js';
 import { KG_PER_JAR } from './hivesMakeAndEatHoney.js';
 import { workFactor } from './staffAndWages.js';
 import { DAY_START, DAY_END } from './clockAndCalendar.js';

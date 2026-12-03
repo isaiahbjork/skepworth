@@ -3,7 +3,7 @@
 // cell" (so flower beds fill the hexagon), and a tileable canvas of hexagonal pavers.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { groundHeight } from '../sim/layout.js';
+import { groundHeight } from '../sim/hillAndHighStreetLayout.js';
 
 // cell size: pointy-top hexagons, flat sides facing east and west, so neighbours on a row sit
 // side by side like comb cells

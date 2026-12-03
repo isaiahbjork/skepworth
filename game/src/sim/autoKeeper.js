@@ -3,8 +3,8 @@
 // winter, hire keepers and sellers as the hill grows). The demo mode and the staged screenshots
 // run it; a "greedy" steward over-harvests in the first autumn to show what that costs.
 
-import { BUILDINGS } from '../data/buildings.js';
-import { BASE_PRICE } from '../data/months.js';
+import { BUILDINGS } from '../data/eighteenBuildingsThreeLevels.js';
+import { BASE_PRICE } from '../data/twelveBloomMonths.js';
 import { build, buyLot, upgrade, setLeave, buySugar, hireAt, costToBuild, lotOf } from './playerActions.js';
 import { hiveLots } from './hivesMakeAndEatHoney.js';
 import { step } from './tickTheVillage.js';

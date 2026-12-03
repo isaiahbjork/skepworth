@@ -1,9 +1,9 @@
 // A new village: the charter you pick sets starting coin, what is cheap, and the royal-warrant goal.
 
-import { LOTS, STARTING_LOTS } from '../data/lots.js';
-import { BUILD_ORDER } from '../data/buildings.js';
-import { MEDALS } from '../data/medals.js';
-import { BASE_PRICE } from '../data/months.js';
+import { LOTS, STARTING_LOTS } from '../data/thirtyFiveHoneycombLots.js';
+import { BUILD_ORDER } from '../data/eighteenBuildingsThreeLevels.js';
+import { MEDALS } from '../data/thirtyKeeperMedals.js';
+import { BASE_PRICE } from '../data/twelveBloomMonths.js';
 import { makeRng } from './seededRandom.js';
 import { syncCalendar, lightAt, DAY_START } from './clockAndCalendar.js';
 import { startWeather } from './weatherAndForecast.js';

@@ -1,8 +1,8 @@
 // Village events: at the start of each month the almanac decides which events will come and on
 // which day, so the HUD can warn you ("Wasp raid in 2 days"). An event runs for its days, then ends.
 
-import { EVENTS } from '../data/events.js';
-import { DAYS_PER_MONTH } from '../data/months.js';
+import { EVENTS } from '../data/twelveVillageEvents.js';
+import { DAYS_PER_MONTH } from '../data/twelveBloomMonths.js';
 
 export function planMonthEvents(s) {
   const plans = [];

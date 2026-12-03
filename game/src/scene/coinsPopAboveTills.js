@@ -5,8 +5,8 @@
 // replaying its latest sales in a staggered loop so coins are always in the air.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { lotById } from '../data/lots.js';
-import { groundHeight } from '../sim/layout.js';
+import { lotById } from '../data/thirtyFiveHoneycombLots.js';
+import { groundHeight } from '../sim/hillAndHighStreetLayout.js';
 
 const MAX = 320;
 const LIFE = 1.3;             // seconds a fountain stays in the air

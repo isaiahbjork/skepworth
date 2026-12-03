@@ -3,9 +3,9 @@
 // reels and candle wheels while a works is busy, flutters flags, and reports chimney tops.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { LOTS } from '../data/lots.js';
-import { BUILDINGS } from '../data/buildings.js';
-import { groundHeight, LANE_Z } from '../sim/layout.js';
+import { LOTS } from '../data/thirtyFiveHoneycombLots.js';
+import { BUILDINGS } from '../data/eighteenBuildingsThreeLevels.js';
+import { groundHeight, LANE_Z } from '../sim/hillAndHighStreetLayout.js';
 import { Kit, hashOf, disposeGroup, seeded } from './toyKit.js';
 import { buildSkep, buildBoxHive, buildTallHive } from './hiveBuildings.js';
 import { buildHoneyHouse, buildChandlery, buildMeadery, buildBakehouse } from './worksBuildings.js';

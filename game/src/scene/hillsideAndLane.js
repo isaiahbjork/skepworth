@@ -3,7 +3,7 @@
 // that join the street to the hives.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { groundHeight, LANE_Z } from '../sim/layout.js';
+import { groundHeight, LANE_Z } from '../sim/hillAndHighStreetLayout.js';
 import { hexPaverTexture } from './honeycombGeometry.js';
 
 const SIZE = 150;

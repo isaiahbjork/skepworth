@@ -2,11 +2,11 @@
 // honey house takes everything above the "leave" line into the village stock. In winter there is
 // no bloom: the colony lives on what you left it, then on sugar, then it starves.
 
-import { BUILDINGS, FLIGHT_RANGE } from '../data/buildings.js';
-import { EAT_SHARE, winterDaysAhead, MONTHS } from '../data/months.js';
-import { ROLES } from '../data/staff.js';
+import { BUILDINGS, FLIGHT_RANGE } from '../data/eighteenBuildingsThreeLevels.js';
+import { EAT_SHARE, winterDaysAhead, MONTHS } from '../data/twelveBloomMonths.js';
+import { ROLES } from '../data/sixStaffRoles.js';
 import { flightToday } from './weatherAndForecast.js';
-import { dist } from './layout.js';
+import { dist } from './hillAndHighStreetLayout.js';
 import { recordLoss } from './ledgerAndMonthClose.js';
 
 export const KG_PER_JAR = 0.5;

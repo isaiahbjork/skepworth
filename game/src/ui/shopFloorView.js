@@ -2,9 +2,9 @@
 // each customer's name, what they want, what they will pay against your price, their mood and
 // what they said — plus the staff roster (skill stars, wage, train, hire) and the price controls.
 
-import { BUILDINGS } from '../data/buildings.js';
-import { ROLES } from '../data/staff.js';
-import { VISITOR_KINDS } from '../data/visitors.js';
+import { BUILDINGS } from '../data/eighteenBuildingsThreeLevels.js';
+import { ROLES } from '../data/sixStaffRoles.js';
+import { VISITOR_KINDS } from '../data/eightVisitorKinds.js';
 import { buildingIcon } from './buildingIcons.js';
 import { icon, goodIcon, moodFace, GOODS } from './drawnIcons.js';
 import { coins, el, esc } from './numberFormat.js';

@@ -4,8 +4,8 @@
 // glows and a curtain of light rises from it, and the hovered one brightens.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { LOTS } from '../data/lots.js';
-import { groundHeight } from '../sim/layout.js';
+import { LOTS } from '../data/thirtyFiveHoneycombLots.js';
+import { groundHeight } from '../sim/hillAndHighStreetLayout.js';
 import { Kit } from './toyKit.js';
 import { CELL_R, hexPadGeometry, hexRimGeometry, hexPaverTexture } from './honeycombGeometry.js';
 

@@ -1,8 +1,8 @@
 // Staff: every works, shop and warden post needs hands. One worker runs it at their skill;
 // a second adds 80% of theirs. Keepers are shared across the hill (four hives each).
 
-import { ROLES, STAFF_NAMES, SKILL_RATE } from '../data/staff.js';
-import { BUILDINGS } from '../data/buildings.js';
+import { ROLES, STAFF_NAMES, SKILL_RATE } from '../data/sixStaffRoles.js';
+import { BUILDINGS } from '../data/eighteenBuildingsThreeLevels.js';
 
 export function workFactor(s, lot) {
   const crew = s.staff.filter((p) => p.lot === lot.id).sort((a, b) => b.skill - a.skill);

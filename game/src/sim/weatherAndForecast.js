@@ -1,7 +1,7 @@
 // Today's weather and tomorrow's forecast, drawn from each season's odds (events can force rain).
 
-import { WEATHERS, SEASON_ODDS } from '../data/weathers.js';
-import { MONTHS, monthOf } from '../data/months.js';
+import { WEATHERS, SEASON_ODDS } from '../data/tenWeathers.js';
+import { MONTHS, monthOf } from '../data/twelveBloomMonths.js';
 import { pickWeighted } from './seededRandom.js';
 
 function drawFor(s, abs) {

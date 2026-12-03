@@ -4,7 +4,7 @@
 
 import * as THREE from '../../vendor/three.module.min.js';
 import { terrainHeight, insideVillage } from './hillsideAndLane.js';
-import { LANE_Z } from '../sim/layout.js';
+import { LANE_Z } from '../sim/hillAndHighStreetLayout.js';
 import { seeded } from './toyKit.js';
 import { WINDMILL, ABBEY } from './landmarksOnTheHills.js';
 

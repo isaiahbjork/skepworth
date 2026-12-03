@@ -3,7 +3,7 @@
 // glow (with a soft halo) as the light goes golden.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { LANE_Z } from '../sim/layout.js';
+import { LANE_Z } from '../sim/hillAndHighStreetLayout.js';
 import { Kit } from './toyKit.js';
 import { terrainHeight } from './hillsideAndLane.js';
 import { bunting } from './shopBuildings.js';

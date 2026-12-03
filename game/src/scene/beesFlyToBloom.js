@@ -4,8 +4,8 @@
 // dusk ground them. Round each live hive a few more bees dance at the door.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { lotById } from '../data/lots.js';
-import { groundHeight } from '../sim/layout.js';
+import { lotById } from '../data/thirtyFiveHoneycombLots.js';
+import { groundHeight } from '../sim/hillAndHighStreetLayout.js';
 
 const MAX_BEES = 700;
 const MAX_DOTS = 640;

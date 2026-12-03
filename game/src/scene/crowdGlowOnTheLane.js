@@ -3,7 +3,7 @@
 // Visitor positions are splatted into a small density grid a few times a second and eased in.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { LANE_Z } from '../sim/layout.js';
+import { LANE_Z } from '../sim/hillAndHighStreetLayout.js';
 
 const X0 = -17.5, X1 = 17.5, W = 96;
 const Z_HALF = 1.9, H = 12;

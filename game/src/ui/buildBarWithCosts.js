@@ -3,7 +3,7 @@
 // Cards you cannot afford are greyed; the one you are placing is lifted and outlined in gold.
 // Under the cards runs the village's progress line, with the first keys to learn at its right end.
 
-import { BUILDINGS, BUILD_ORDER, GROUPS } from '../data/buildings.js';
+import { BUILDINGS, BUILD_ORDER, GROUPS } from '../data/eighteenBuildingsThreeLevels.js';
 import { buildingIcon, SHORT_NAME } from './buildingIcons.js';
 import { icon } from './drawnIcons.js';
 import { coins, el, esc } from './numberFormat.js';

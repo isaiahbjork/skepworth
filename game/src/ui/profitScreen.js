@@ -2,7 +2,7 @@
 // income by good and by building, every cost, a bar chart of every month so far with the worst
 // month called out, the losses you could have avoided (and how), and what next month brings.
 
-import { MONTHS } from '../data/months.js';
+import { MONTHS } from '../data/twelveBloomMonths.js';
 import { icon, goodIcon, GOODS } from './drawnIcons.js';
 import { coins, signed, el, esc } from './numberFormat.js';
 

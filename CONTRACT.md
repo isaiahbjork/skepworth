@@ -45,10 +45,10 @@ World units: 1 unit ≈ 1 m. Ground is the x/z plane, y up. Village spans x ∈ 
 - **Meadow lots** (forage, hives): 3x3 squares on the hillside north of the street, rows centred at
   z = -3.6, -7.6, -11.6, x centres -11.2, -7.4, -3.6, 0.2, 4.0, 7.8, 11.6 (21 lots). The hill rises
   gently to the north (y = 0 at the street, y ≈ 0.9 at z = -12): use `groundHeight(x, z)` from
-  `game/src/sim/layout.js`.
+  `game/src/sim/hillAndHighStreetLayout.js`.
 - Exact lot list: `import { LOTS } from '../data/lots.js'` → `[{ id: 'S1'..'S14' | 'M1'..'M21', x, z, zone: 'street'|'meadow', price }]`.
 
-## Building types (ids are fixed; catalog in `game/src/data/buildings.js`)
+## Building types (ids are fixed; catalog in `game/src/data/eighteenBuildingsThreeLevels.js`)
 
 `BUILDINGS[type] = { id, name, group, cost, upkeep, levels: [ {name, ...stats}, x3 ], color, roof, desc }`
 

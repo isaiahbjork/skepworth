@@ -1,7 +1,7 @@
 // Keyboard shortcuts for every screen. Each key we handle calls preventDefault() so main.js
 // (which skips e.defaultPrevented) never acts on it twice. Digits are building keys, never speed.
 
-import { BUILDINGS, BUILD_ORDER } from '../data/buildings.js';
+import { BUILDINGS, BUILD_ORDER } from '../data/eighteenBuildingsThreeLevels.js';
 
 const SPEED_STEPS = [0, 1, 2, 4];
 const SHOP_GROUPS = ['shop', 'works'];

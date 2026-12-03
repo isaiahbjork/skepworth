@@ -3,13 +3,13 @@
 // price against what they think it is worth. Too dear and they walk; sold out and they walk.
 // Every sale drops coins at the till and goes in the ledger.
 
-import { VISITOR_KINDS, FIRST_NAMES } from '../data/visitors.js';
-import { BUILDINGS } from '../data/buildings.js';
-import { GOODS } from '../data/months.js';
+import { VISITOR_KINDS, FIRST_NAMES } from '../data/eightVisitorKinds.js';
+import { BUILDINGS } from '../data/eighteenBuildingsThreeLevels.js';
+import { GOODS } from '../data/twelveBloomMonths.js';
 import { pickWeighted, pickOne, between } from './seededRandom.js';
 import { goodsSoldBy, wantMult } from './demandAndFairPrice.js';
 import { workFactor } from './staffAndWages.js';
-import { LANE_Z, GATE, LANE_END, doorOf } from './layout.js';
+import { LANE_Z, GATE, LANE_END, doorOf } from './hillAndHighStreetLayout.js';
 import { DAY_START, DAY_END } from './clockAndCalendar.js';
 import { bookSale } from './ledgerAndMonthClose.js';
 import { KG_PER_JAR } from './hivesMakeAndEatHoney.js';

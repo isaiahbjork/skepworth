@@ -3,8 +3,8 @@
 // few visitors' speech bubbles. At most ~9 labels show, the most urgent first (lot.b.tagPriority),
 // never overlapping each other or a HUD card, so the village itself stays the picture.
 
-import { groundHeight } from '../sim/layout.js';
-import { BUILDINGS } from '../data/buildings.js';
+import { groundHeight } from '../sim/hillAndHighStreetLayout.js';
+import { BUILDINGS } from '../data/eighteenBuildingsThreeLevels.js';
 import { coins, esc, el } from './numberFormat.js';
 
 const ROOF = { tallhive: 3.6, markethall: 3.4, chandlery: 3.4, honeyhouse: 3.0, tearoom: 2.8, bakehouse: 2.8, wasptrap: 3.4,

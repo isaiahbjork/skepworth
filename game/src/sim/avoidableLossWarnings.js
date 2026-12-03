@@ -1,13 +1,13 @@
 // Looking ahead: the warnings that name a loss before it happens, what fixes it, and what it will
 // cost if you do nothing. The most expensive comes first; the HUD shows the top one.
 
-import { BUILDINGS, FLIGHT_RANGE } from '../data/buildings.js';
-import { MONTHS } from '../data/months.js';
+import { BUILDINGS, FLIGHT_RANGE } from '../data/eighteenBuildingsThreeLevels.js';
+import { MONTHS } from '../data/twelveBloomMonths.js';
 import { hiveLots, tendedHives, KG_PER_JAR } from './hivesMakeAndEatHoney.js';
 import { nextEvent } from './eventsThatShiftDemand.js';
 import { sellersOf } from './visitorsWalkQueueAndBuy.js';
 import { spinCapacity } from './honeyHouseSpinsTheFrames.js';
-import { dist } from './layout.js';
+import { dist } from './hillAndHighStreetLayout.js';
 
 const coin = (n) => Math.round(n).toLocaleString('en-US');
 

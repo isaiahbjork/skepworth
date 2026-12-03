@@ -3,7 +3,7 @@
 // bring (state.forecast), the next village event's countdown, and what the rival apiary took.
 // Click it (or press L) for the full profit ledger.
 
-import { BUILDINGS } from '../data/buildings.js';
+import { BUILDINGS } from '../data/eighteenBuildingsThreeLevels.js';
 import { icon, weatherIcon } from './drawnIcons.js';
 import { coins, signed, el, esc } from './numberFormat.js';
 

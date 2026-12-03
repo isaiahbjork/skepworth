@@ -4,8 +4,8 @@
 // their table at the tea room. Queuers face the counter, buyers give a happy hop.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { groundHeight, doorOf, LANE_Z } from '../sim/layout.js';
-import { lotById } from '../data/lots.js';
+import { groundHeight, doorOf, LANE_Z } from '../sim/hillAndHighStreetLayout.js';
+import { lotById } from '../data/thirtyFiveHoneycombLots.js';
 import { TEA_SEATS } from './shopBuildings.js';
 
 const MAX = 760;

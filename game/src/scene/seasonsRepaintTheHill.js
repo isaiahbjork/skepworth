@@ -4,7 +4,7 @@
 // trees and white-capped pines. Repainting happens once per season change.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { LANE_Z } from '../sim/layout.js';
+import { LANE_Z } from '../sim/hillAndHighStreetLayout.js';
 import { seeded } from './toyKit.js';
 
 const PALETTES = {

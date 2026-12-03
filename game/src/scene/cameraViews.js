@@ -3,8 +3,8 @@
 // bottom build bar; 'street' leans in on the high street; 'floor' studies one lot; 'title' sits low.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { LOTS, lotById } from '../data/lots.js';
-import { groundHeight } from '../sim/layout.js';
+import { LOTS, lotById } from '../data/thirtyFiveHoneycombLots.js';
+import { groundHeight } from '../sim/hillAndHighStreetLayout.js';
 
 const DEG = Math.PI / 180;
 // the clear band the HUD leaves for the village: below the top strip and rule banner, above the

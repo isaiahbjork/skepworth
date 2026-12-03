@@ -1,8 +1,8 @@
 // Everything the player can do: buy a deed, build, upgrade, demolish, set a price, set how much
 // honey each hive keeps for winter, hire and train staff, buy winter sugar.
 
-import { BUILDINGS, GROUPS } from '../data/buildings.js';
-import { BASE_PRICE } from '../data/months.js';
+import { BUILDINGS, GROUPS } from '../data/eighteenBuildingsThreeLevels.js';
+import { BASE_PRICE } from '../data/twelveBloomMonths.js';
 import { hire, train as trainStaff, dismissCrew, crewOf } from './staffAndWages.js';
 import { winterNeed } from './hivesMakeAndEatHoney.js';
 import { bookCost, pushFx } from './ledgerAndMonthClose.js';

@@ -1,9 +1,9 @@
 // The short tags each building shows in the world: what it is doing, and why, in one line, so cause
 // and effect read on the map ("+16.5 kg from lavender", "+1,885 · queue 4", "133 kg → 261 jars").
 
-import { BUILDINGS, FLIGHT_RANGE } from '../data/buildings.js';
+import { BUILDINGS, FLIGHT_RANGE } from '../data/eighteenBuildingsThreeLevels.js';
 import { workFactor } from './staffAndWages.js';
-import { dist } from './layout.js';
+import { dist } from './hillAndHighStreetLayout.js';
 
 const n0 = (x) => Math.round(x).toLocaleString('en-US');
 

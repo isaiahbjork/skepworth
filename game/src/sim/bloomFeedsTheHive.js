@@ -2,9 +2,9 @@
 // whose bees can reach it, in proportion to how many mouths each hive has (its load).
 // A hive's bloom factor is the nectar it gets over the nectar it needs (capped at 1.2).
 
-import { BUILDINGS, FLIGHT_RANGE } from '../data/buildings.js';
-import { MONTHS } from '../data/months.js';
-import { dist } from './layout.js';
+import { BUILDINGS, FLIGHT_RANGE } from '../data/eighteenBuildingsThreeLevels.js';
+import { MONTHS } from '../data/twelveBloomMonths.js';
+import { dist } from './hillAndHighStreetLayout.js';
 
 export function nectarOf(s, lot) {
   const b = lot.b;
