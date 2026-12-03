@@ -1,0 +1,204 @@
+// The one inspector card on the right: everything about the selected lot and the decisions it
+// offers. Hives show winter stores against need and how much honey to leave; shops show price
+// against the fair price, the queue and the staff; every building offers its next upgrade.
+
+import { BUILDINGS, GROUPS } from '../data/buildings.js';
+import { ROLES } from '../data/staff.js';
+import { buildingIcon } from './buildingIcons.js';
+import { icon, goodIcon, GOODS } from './drawnIcons.js';
+import { coins, signed, pct, el, esc } from './numberFormat.js';
+
+const STAFFED = ['works', 'shop', 'service'];
+
+function money(n) {
+  return `<span class="mny">${icon('coin', 'ico mny-coin')}${coins(n)}</span>`;
+}
+
+function bar(frac, tone, markerFrac) {
+  const w = Math.max(0, Math.min(1, frac)) * 100;
+  const m = markerFrac != null ? `<i class="bar-mark" style="left:${Math.min(100, markerFrac * 100).toFixed(1)}%"></i>` : '';
+  return `<span class="bar"><span class="bar-fill ${tone}" style="width:${w.toFixed(1)}%"></span>${m}</span>`;
+}
+
+function stat(label, value, tone = '') {
+  return `<span class="istat ${tone}"><small>${label}</small><b>${value}</b></span>`;
+}
+
+export function goodsSoldAt(b) {
+  const def = BUILDINGS[b.type];
+  const goods = [...(def.sells || [])];
+  for (let i = 1; i < b.level; i++) {
+    const also = def.levels[i]?.sellsAlso;
+    if (also && !goods.includes(also)) goods.push(also);
+  }
+  return goods;
+}
+
+// price against the fair price: over by much and visitors walk away, under and you give coin away
+export function priceRow(state, good) {
+  const p = state.prices?.[good];
+  const f = state.fair?.[good];
+  if (p == null) return '';
+  const d = f ? p / f - 1 : 0;
+  const tone = d > 0.12 ? 'bad' : d < -0.12 ? 'info' : 'good';
+  const verdict = d > 0.12 ? 'TOO DEAR' : d < -0.12 ? 'CHEAP' : 'FAIR';
+  const num = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+  const short = GOODS.find((g) => g.id === good)?.short || good;
+  return `<div class="prow" data-good="${good}">${goodIcon(good)}<span class="prow-name">${esc(short)}</span>
+    <button class="step" data-act="price" data-good="${good}" data-d="-1">−</button><b class="prow-price">${num(p)}</b>
+    <button class="step" data-act="price" data-good="${good}" data-d="1">+</button>
+    <span class="prow-fair ${tone}"><em>${verdict}${Math.abs(d) >= 0.005 ? ' ' + signed(d * 100) + '%' : ''}</em>fair ${f != null ? num(f) : '?'}</span></div>`;
+}
+
+function floorBtn(def) {
+  return def.group === 'shop' || def.sells ? `<button class="ibtn small floor" data-act="floor"><kbd>O</kbd>Shop floor</button>` : '';
+}
+
+function staffBlock(state, lot, def) {
+  if (!def.role) return '';
+  const crew = (state.staff || []).filter((s) => s.lot === lot.id);
+  const role = ROLES[def.role] || { name: def.role, wage: 0 };
+  const rows = crew.slice(0, 2).map((s) => `<div class="srow">${icon('person')}<span>${esc(s.name)}</span>
+    <span class="skill">${'★'.repeat(s.skill || 1)}<i>${'★'.repeat(3 - (s.skill || 1))}</i></span><small>${coins(s.wage)}/d</small></div>`).join('');
+  return `<div class="isec"><div class="isec-h">STAFF<span>${crew.length ? crew.length + ' ' + esc(role.name.toLowerCase()) + (crew.length > 1 ? 's' : '') : 'nobody working'}</span></div>
+    ${rows || '<div class="srow empty">No hands: this building is idle.</div>'}
+    <div class="ibtn-row"><button class="ibtn small" data-act="hire" data-role="${def.role}">${icon('person')}Hire · ${coins(role.wage)}/day</button>${floorBtn(def)}</div></div>`;
+}
+
+function hiveBody(state, lot) {
+  const b = lot.b;
+  if (b.alive === false) {
+    return `<div class="ialert bad">${icon('alarm')}<b>COLONY LOST</b><span>It starved: too little honey was left in the hive.</span></div>`;
+  }
+  const stores = b.stores || 0;
+  const need = b.need || 0;
+  const scale = Math.max(need * 1.25, stores, 1);
+  const short = need - stores;
+  const tone = short > 0 ? 'bad' : stores < need * 1.15 ? 'warn' : 'good';
+  const leave = b.leave ?? need;
+  return `<div class="isec">
+      <div class="isec-h">WINTER STORES<span class="${tone}">${short > 0 ? 'SHORT ' + Math.ceil(short) + ' kg' : 'SAFE +' + Math.floor(-short) + ' kg'}</span></div>
+      ${bar(stores / scale, tone, need / scale)}
+      <div class="bar-legend"><span><b>${stores.toFixed(0)} kg</b> in hive</span><span>needs <b>${need.toFixed(0)} kg</b></span></div>
+    </div>
+    <div class="istats">${stat('BEES', pct(b.bees), b.bees < 0.5 ? 'bad' : '')}${stat('BLOOM', '×' + (b.bloomFactor ?? 0).toFixed(2), (b.bloomFactor ?? 0) < 0.5 ? 'warn' : 'good')}${stat('SWARM', pct(b.swarmRisk), b.swarmRisk > 0.3 ? 'bad' : '')}</div>
+    <div class="isec leave ${leave < need ? 'warn' : ''}"><div class="isec-h">LEAVE FOR WINTER<span>${leave < need ? 'less than it needs!' : 'the rest is sold'}</span></div>
+      <div class="stepper"><button class="step" data-act="leave" data-d="-2">−</button><b>${Math.round(leave)} kg</b><button class="step" data-act="leave" data-d="2">+</button></div></div>`;
+}
+
+function forageBody(state, lot) {
+  const b = lot.b;
+  const bloom = b.bloom || 0;
+  return `<div class="isec"><div class="isec-h">BLOOM NOW<span class="${b.inBloom ? 'good' : 'info'}">${b.inBloom ? 'IN BLOOM' : 'RESTING'}</span></div>
+      ${bar(bloom, bloom > 0.5 ? 'good' : 'warn')}</div>
+    <div class="istats">${stat('BLOOM', pct(bloom))}${stat('FEEDS', `${b.feeds ?? 0} hives`)}${stat('NECTAR', (b.nectar ?? 0).toFixed(1))}</div>`;
+}
+
+function shopBody(state, lot, def) {
+  const b = lot.b;
+  const goods = goodsSoldAt(b);
+  const making = b.making ? `<div class="imaking">${goodIcon(b.making)}making <b>${esc(GOODS.find((g) => g.id === b.making)?.short || b.making)}</b>${bar(b.busy || 0, 'good')}</div>` : '';
+  const aging = lot.b.type === 'meadery' && state.stock?.meadAging ? `<div class="imaking">${icon('cask')}<b>${Math.floor(state.stock.meadAging)}</b> casks ageing in the cellar</div>` : '';
+  const prices = goods.length ? `<div class="isec"><div class="isec-h">YOUR PRICE<span>vs the fair price</span></div>${goods.map((g) => priceRow(state, g)).join('')}</div>` : '';
+  const counter = def.group === 'shop' || goods.length
+    ? `<div class="istats">${stat('QUEUE', b.queue ?? 0, (b.queue || 0) > 8 ? 'warn' : '')}${stat('SERVED', b.servedToday ?? 0)}${stat('EARNED', coins(b.earnedToday ?? 0), 'good')}</div>`
+    : '';
+  return making + aging + prices + counter;
+}
+
+function serviceBody(state, lot, def) {
+  const lv = def.levels[lot.b.level - 1];
+  if (def.id === 'wasptrap') return `<div class="istats">${stat('GUARDS', `${lv.guard} m`)}${stat('HIVES', `${lot.b.guards ?? '—'}`)}</div>`;
+  return `<div class="istats">${stat('VISITORS', '+' + pct(lv.visitors))}${stat('COACH', 'nobles')}</div>`;
+}
+
+function upgradeBlock(state, lot, def) {
+  const b = lot.b;
+  const next = def.levels[b.level];
+  const del = `<button class="ibtn ghost" data-act="demolish">Demolish</button>`;
+  if (!next) return `<div class="iactions"><span class="imax">${icon('crown')}LEVEL 3 · TOP</span>${del}</div>`;
+  const poor = (state.money || 0) < next.cost;
+  return `<div class="iactions"><button class="ibtn gold ${poor ? 'poor' : ''}" data-act="upgrade" data-cost="${next.cost}"><kbd>U</kbd>
+    <span class="up-txt"><small>UPGRADE TO LV ${b.level + 1}</small>${esc(next.name)}</span>${money(next.cost)}</button>${del}</div>`;
+}
+
+function lotHeader(lot, def) {
+  const b = lot.b;
+  const pips = [1, 2, 3].map((n) => `<i class="${n <= b.level ? 'on' : ''}"></i>`).join('');
+  return `<div class="ihead">${buildingIcon(b.type, 'bico ihead-ico')}<div class="ihead-txt">
+    <small>${esc(GROUPS[def.group]?.name || '')} · LOT ${esc(lot.id)}</small><b>${esc(b.name || def.name)}</b>
+    <span class="pips">${pips}<em>LV ${b.level}</em></span></div></div>`;
+}
+
+function emptyLot(state, lot) {
+  if (!lot.owned) {
+    const poor = (state.money || 0) < lot.price;
+    return `<div class="ihead"><div class="ihead-txt"><small>${lot.zone === 'street' ? 'HIGH STREET' : 'MEADOW HILL'} · LOT ${esc(lot.id)}</small><b>For sale</b></div></div>
+      <p class="inote">Buy the deed, then build ${lot.zone === 'street' ? 'works, shops or service' : 'flowers or hives'} on it.</p>
+      <div class="iactions"><button class="ibtn gold ${poor ? 'poor' : ''}" data-act="buy" data-cost="${lot.price}"><span class="up-txt"><small>BUY DEED</small>Lot ${esc(lot.id)}</span>${money(lot.price)}</button></div>`;
+  }
+  return `<div class="ihead"><div class="ihead-txt"><small>LOT ${esc(lot.id)} · YOURS</small><b>Empty lot</b></div></div>
+    <p class="inote">Pick a building from the bar below: ${lot.zone === 'street' ? 'works, shops and service go on the street.' : 'flowers and hives go on the meadow.'}</p>`;
+}
+
+export function createLotInspector(actions) {
+  const root = el('div', 'inspector card hidden');
+  const body = el('div', 'inspector-body');
+  const foot = el('div', 'inspector-foot');
+  const close = el('button', 'iclose', '×');
+  root.append(close, body, foot);
+  let lot = null;
+  let lastKey = '';
+  let lastState = null;
+
+  close.addEventListener('click', () => actions.selectLot?.(null));
+  // pointerdown, not click: the card may re-render between press and release while coins arrive
+  root.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn || !lot) return;
+    const a = btn.dataset.act;
+    if (a === 'upgrade') actions.upgrade?.(lot.id);
+    else if (a === 'demolish') actions.demolish?.(lot.id);
+    else if (a === 'buy') actions.buyLot?.(lot.id);
+    else if (a === 'hire') actions.hire?.(btn.dataset.role, lot.id);
+    else if (a === 'price') actions.setPrice?.(btn.dataset.good, Number(btn.dataset.d));
+    else if (a === 'leave') actions.setLeave?.(lot.id, Math.max(0, Math.round((lot.b.leave ?? lot.b.need ?? 0) + Number(btn.dataset.d))));
+    else if (a === 'floor') actions.openFloor?.(lot.id);
+  });
+
+  // the body may clip on a small window; the foot (upgrade / buy) never does
+  function render(state) {
+    if (!lot.b) return { main: emptyLot(state, lot), foot: '' };
+    const def = BUILDINGS[lot.b.type];
+    let html = lotHeader(lot, def);
+    if (def.group === 'hive') html += hiveBody(state, lot);
+    else if (def.group === 'forage') html += forageBody(state, lot);
+    else if (def.group === 'service') html += serviceBody(state, lot, def);
+    else html += shopBody(state, lot, def);
+    if (STAFFED.includes(def.group)) html += staffBlock(state, lot, def);
+    return { main: html, foot: upgradeBlock(state, lot, def) };
+  }
+
+  function update(state) {
+    lastState = state;
+    lot = state.selected ? state.lots?.find((l) => l.id === state.selected) : null;
+    root.classList.toggle('hidden', !lot);
+    if (!lot) { lastKey = ''; return; }
+    const b = lot.b || {};
+    const crew = (state.staff || []).filter((s) => s.lot === lot.id).map((s) => s.id + s.skill).join();
+    const key = [lot.id, lot.owned, b.type, b.level, b.alive, Math.round(b.stores || 0), Math.round(b.need || 0), b.leave,
+      Math.round((b.bees || 0) * 100), (b.bloomFactor || 0).toFixed(2), Math.round((b.swarmRisk || 0) * 100), (b.bloom || 0).toFixed(2),
+      b.queue, b.servedToday, Math.round(b.earnedToday || 0), b.making, Math.round((b.busy || 0) * 20), crew,
+      JSON.stringify(state.prices), JSON.stringify(state.fair), state.stock?.meadAging].join('|');
+    if (key !== lastKey) {
+      lastKey = key;
+      const r = render(state);
+      body.innerHTML = r.main;
+      foot.innerHTML = r.foot;
+    }
+    const cash = state.money || 0;
+    for (const btn of root.querySelectorAll('[data-cost]')) btn.classList.toggle('poor', cash < Number(btn.dataset.cost));
+  }
+
+  return { el: root, update, get state() { return lastState; } };
+}

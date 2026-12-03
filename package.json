@@ -1,0 +1,10 @@
+{
+  "name": "skepworth",
+  "private": true,
+  "type": "module",
+  "description": "Skepworth: a honey-town tycoon for make.fun's best tycoon game bounty",
+  "scripts": {
+    "serve": "node serve.ts",
+    "build": "node main.ts"
+  }
+}
