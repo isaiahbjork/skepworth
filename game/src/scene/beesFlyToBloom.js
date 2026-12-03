@@ -148,7 +148,7 @@ export function createBeesFlyToBloom(scene) {
     bees.instanceMatrix.needsUpdate = true;
     dots.instanceMatrix.needsUpdate = true;
     dotMat.opacity = 0.6 + 0.35 * Math.min(1, flying);
-    glowMat.opacity = 0.35 * Math.min(1, 0.4 + flying);
+    glowMat.opacity = (0.35 + 0.35 * (extra.honey || 0)) * Math.min(1, 0.4 + flying);
   }
 
   return { update };

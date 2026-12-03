@@ -30,7 +30,7 @@ export function createWorld(canvas) {
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-10, 10, 6, -6, 1, 400);
   const cameraViews = createCameraViews(camera);
-  const sky = createSunlightAndSky(scene);
+  const sky = createSunlightAndSky(scene, camera);
   const land = createHillsideAndLane(scene);
   const walls = createVillageWallsAndGate(scene);
   const trees = createEdgeTrees(scene);
@@ -68,8 +68,9 @@ export function createWorld(canvas) {
     resize();
     dt = Math.min(dt, 0.1);
     elapsed += dt;
-    const dusk = sky.update(state.time?.light ?? 1, state.weather || {});
-    walls.update(dusk);
+    const mood = sky.update(state.time?.light ?? 1, state.weather || {}, state.time?.hour ?? 14);
+    const dusk = mood.dusk;
+    walls.update(mood.glow);
     seasons.set(state.time?.season || 'summer');
     landmarks.update(dt, state.weather?.wind ?? 0.3);
     wildGrass.sync(state);
@@ -78,8 +79,8 @@ export function createWorld(canvas) {
     buildings.sync(state);
     buildings.animate(state, elapsed, dt);
     visitors.update(state, dt, elapsed, cameraViews.half);
-    crowdGlow.update(state, dt, dusk);
-    bees.update(state, { hives: buildings.hives(state, hiveList), viewHalf: cameraViews.half }, elapsed);
+    crowdGlow.update(state, dt, mood.glow);
+    bees.update(state, { hives: buildings.hives(state, hiveList), viewHalf: cameraViews.half, honey: mood.honey }, elapsed);
     coins.update(state, dt, cameraViews.half);
     smoke.update(buildings, state, dt);
     cameraViews.update(dt);
