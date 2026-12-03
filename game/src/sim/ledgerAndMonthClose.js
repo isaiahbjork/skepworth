@@ -93,7 +93,7 @@ export function closeMonth(s) {
   }
   const avoidable = m.losses.map((l) => ({ text: l.text, fix: l.fix, cost: Math.round(l.cost) }));
   if (m.lostToPrice > 30) avoidable.push({ text: `${m.turnedPrice} visitors walked away: "Too dear!"`, fix: 'prices nearer the fair price', cost: Math.round(m.lostToPrice) });
-  if (m.lostToSoldOut > 30) avoidable.push({ text: `${m.turnedSoldOut} visitors found a sold-out shelf`, fix: 'more stock before the rush', cost: Math.round(m.lostToSoldOut) });
+  if (m.lostToSoldOut > 30) avoidable.push({ text: `${m.turnedSoldOut} visitors found a sold-out shelf`, fix: s.time.season === 'winter' ? 'jars kept back in autumn for winter prices' : 'more stock before the rush', cost: Math.round(m.lostToSoldOut) });
   if ((m.lostToQueue ?? 0) > 30) avoidable.push({ text: `${m.turnedQueue} left a queue too long`, fix: 'a second seller at the busiest shop', cost: Math.round(m.lostToQueue) });
   if ((m.crushLoss ?? 0) > 30) avoidable.push({ text: `${Math.round(m.crushedKg)} kg of comb crushed, not spun`, fix: 'a Honey House', cost: Math.round(m.crushLoss) });
   avoidable.sort((a, b) => b.cost - a.cost);

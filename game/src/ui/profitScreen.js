@@ -30,7 +30,9 @@ function monthChart(months, current) {
   // the zero line sits where the biggest profit and the biggest loss share the height between them
   const up = Math.max(1, ...months.map((m) => m.net));
   const dn = Math.max(up * 0.28, ...months.map((m) => -m.net));
-  const worst = months.reduce((a, m) => (m.net < a.net ? m : a), months[0]);
+  // the month to call out: the loss you could most have avoided (not the first month's building costs)
+  const losing = months.filter((m, i) => m.net < 0 && (i > 0 || months.length === 1));
+  const worst = losing.length ? losing.reduce((a, m) => ((m.avoidableTotal ?? 0) > (a.avoidableTotal ?? 0) ? m : a), losing[0]) : months[0];
   const n = Math.max(12, months.length);
   const cols = months.map((m, i) => {
     const h = (Math.abs(m.net) / (m.net >= 0 ? up : dn)) * 100;
@@ -65,6 +67,16 @@ function goalBox(state) {
   return `<div class="lp-goal"><small>THE RUN'S GOAL</small><b>${esc(g.label)}</b>
     <span class="bar"><span class="bar-fill warn" style="width:${(p * 100).toFixed(1)}%"></span></span>
     <span class="lp-goal-n"><b>${Math.round(p * 100)}%</b> · worth ${coins(state.worth || 0)}${g.target ? ' of ' + coins(g.target) : ''}</span></div>`;
+}
+
+// the month's calls: which building carried it and which dragged, by takings
+function bestWorst(m) {
+  const rows = (m.lines || []).filter((l) => l.by === 'building').sort((a, b) => b.amount - a.amount);
+  if (rows.length < 2) return '';
+  const best = rows[0];
+  const worst = rows[rows.length - 1];
+  return `<div class="lp-calls"><div class="lp-call best"><small>BEST</small><b>${esc(best.label)}</b><em>+${coins(best.amount)}</em></div>
+    <div class="lp-call worst"><small>WEAKEST</small><b>${esc(worst.label)}</b><em>+${coins(worst.amount)}</em></div></div>`;
 }
 
 function finalWord(state) {
@@ -119,6 +131,7 @@ export function createProfitScreen(actions) {
           <h3>INCOME BY BUILDING</h3>${barRows(byBuilding, 'good', false)}</section>
         <section class="lp-col"><h3>COSTS</h3>${barRows(costs, 'bad', false)}
           ${goalBox(state)}
+          ${bestWorst(m)}
           <div class="lp-sums"><div class="lp-sum"><span>Income</span><b class="good">+${coins(m.income)}</b></div>
           <div class="lp-sum"><span>Costs</span><b class="bad">−${coins(m.costs)}</b></div>
           <div class="lp-sum net ${profit ? 'good' : 'bad'}"><span>NET</span><b>${signed(m.net)}</b></div></div></section>

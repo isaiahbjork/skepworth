@@ -216,3 +216,11 @@
 .medal .ico { width: 65%; height: 65%; opacity: 0.45; }
 .medal.got { background: radial-gradient(#ffe7a0, var(--gold-2)); border-color: #a8650a; }
 .medal.got .ico { opacity: 1; }
+
+.lp-calls { margin-top: 0.6rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.lp-call { padding: 0.45rem 0.6rem; border-radius: 0.6rem; border: 0.12rem solid var(--edge); background: var(--paper-2); display: flex; flex-direction: column; gap: 0.1rem; }
+.lp-call small { font-size: 0.85rem; letter-spacing: 0.1em; font-weight: 700; color: var(--ink-2); }
+.lp-call b { font-family: var(--serif); font-weight: 800; font-size: 1.2rem; line-height: 1.1; }
+.lp-call em { font-style: normal; font-family: var(--serif); font-weight: 800; font-size: 1.35rem; }
+.lp-call.best em { color: #3f8f3a; }
+.lp-call.worst em { color: #a8650a; }
