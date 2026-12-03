@@ -55,6 +55,8 @@ function spawnOne(s) {
     x: GATE.x + rng() * 0.6, z: LANE_Z + between(rng, -0.7, 0.7), lane: between(rng, -0.75, 0.75),
     heading: 0, state: 'walk', list, target: null, path: [], purse: kind.purse * between(rng, 0.88, 1.14),
     qty: kind.qty, bubble: null, mood: 0, saw: null, wants: list[0] ?? null, pay: 0, t: 0, spent: 0,
+    // a visitor is a party: the buyer and the friends or children walking with them
+    party: kind.id === 'child' ? 0 : kind.id === 'villager' || kind.id === 'traveller' ? 1 + Math.floor(rng() * 2.4) : Math.floor(rng() * 1.6),
   };
   s.visitors.push(v);
   // dearer than Combe Hollow? some turn round at the gate

@@ -42,8 +42,16 @@ export function createRuleBanner() {
   const event = root.querySelector('.rule-event');
   let lastKey = '';
 
+  // stacked (full HUD): each line fits on its own; one row (compact HUD): the row fits as a whole
   function fit() {
+    for (const n of [root, head, formula, event]) n.style.removeProperty('--fit');
     const max = root.clientWidth;
+    if (getComputedStyle(root).flexDirection === 'row') {
+      const gap = parseFloat(getComputedStyle(root).columnGap) || 0;
+      const w = head.scrollWidth + formula.scrollWidth + gap;
+      if (w > max && max > 0) root.style.setProperty('--fit', Math.max(0.5, (max / w) * 0.97).toFixed(3));
+      return;
+    }
     fitWidth(head, max);
     fitWidth(formula, max);
     fitWidth(event, max);

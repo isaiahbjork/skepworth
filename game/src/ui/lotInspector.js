@@ -4,6 +4,7 @@
 
 import { BUILDINGS, GROUPS } from '../data/buildings.js';
 import { ROLES } from '../data/staff.js';
+import { HONEYS } from '../data/honeys.js';
 import { buildingIcon } from './buildingIcons.js';
 import { icon, goodIcon, GOODS } from './drawnIcons.js';
 import { coins, signed, pct, el, esc } from './numberFormat.js';
@@ -34,6 +35,21 @@ export function goodsSoldAt(b) {
   return goods;
 }
 
+// the fair price's last 12 days as a tiny line, so shifting demand is visible at a glance
+function fairSpark(history) {
+  if (!history || history.length < 2) return '';
+  const lo = Math.min(...history);
+  const hi = Math.max(...history);
+  const span = hi - lo || 1;
+  const pts = history.map((v, i) => `${((i / (history.length - 1)) * 24).toFixed(1)},${(9 - ((v - lo) / span) * 8).toFixed(1)}`).join(' ');
+  return `<svg class="fspark" viewBox="0 0 24 10" preserveAspectRatio="none"><polyline points="${pts}"/></svg>`;
+}
+
+function trendMark(delta) {
+  if (!delta || Math.abs(delta) < 0.05) return '<i class="trend flat">•</i>';
+  return delta > 0 ? '<i class="trend up">▲</i>' : '<i class="trend down">▼</i>';
+}
+
 // price against the fair price: over by much and visitors walk away, under and you give coin away
 export function priceRow(state, good) {
   const p = state.prices?.[good];
@@ -47,22 +63,28 @@ export function priceRow(state, good) {
   return `<div class="prow" data-good="${good}">${goodIcon(good)}<span class="prow-name">${esc(short)}</span>
     <button class="step" data-act="price" data-good="${good}" data-d="-1">−</button><b class="prow-price">${num(p)}</b>
     <button class="step" data-act="price" data-good="${good}" data-d="1">+</button>
-    <span class="prow-fair ${tone}"><em>${verdict}${Math.abs(d) >= 0.005 ? ' ' + signed(d * 100) + '%' : ''}</em>fair ${f != null ? num(f) : '?'}</span></div>`;
+    <span class="prow-fair ${tone}"><em>${verdict}${Math.abs(d) >= 0.005 ? ' ' + signed(d * 100) + '%' : ''}</em>
+      <span class="prow-mkt">${fairSpark(state.fairHistory?.[good])}fair ${f != null ? num(f) : '?'}${trendMark(state.fairTrend?.[good])}</span></span></div>`;
 }
 
-function floorBtn(def) {
-  return def.group === 'shop' || def.sells ? `<button class="ibtn small floor" data-act="floor"><kbd>O</kbd>Shop floor</button>` : '';
+// which flowers today's honey came from, and what that blend does to the fair jar price
+function honeyMixRow(state) {
+  const mix = Object.entries(state.honeyMix || {}).filter(([, v]) => v > 0.04).sort((a, b) => b[1] - a[1]).slice(0, 2);
+  if (!mix.length || !state.jarPremium) return '';
+  const parts = mix.map(([f, v]) => `<span><i style="background:${HONEYS[f]?.color || '#f2b632'}"></i>${esc((HONEYS[f]?.name || f).replace(/ honey$/i, ''))} ${Math.round(v * 100)}%</span>`).join('');
+  const tone = state.jarPremium >= 1 ? 'good' : 'bad';
+  return `<div class="honeymix">${parts}<b class="${tone}">→ jars ×${state.jarPremium.toFixed(2)}</b></div>`;
 }
 
+// the crew on one line: skill stars and first names, and a Hire button for one more
 function staffBlock(state, lot, def) {
   if (!def.role) return '';
   const crew = (state.staff || []).filter((s) => s.lot === lot.id);
   const role = ROLES[def.role] || { name: def.role, wage: 0 };
-  const rows = crew.slice(0, 2).map((s) => `<div class="srow">${icon('person')}<span>${esc(s.name)}</span>
-    <span class="skill">${'★'.repeat(s.skill || 1)}<i>${'★'.repeat(3 - (s.skill || 1))}</i></span><small>${coins(s.wage)}/d</small></div>`).join('');
-  return `<div class="isec"><div class="isec-h">STAFF<span>${crew.length ? crew.length + ' ' + esc(role.name.toLowerCase()) + (crew.length > 1 ? 's' : '') : 'nobody working'}</span></div>
-    ${rows || '<div class="srow empty">No hands: this building is idle.</div>'}
-    <div class="ibtn-row"><button class="ibtn small" data-act="hire" data-role="${def.role}">${icon('person')}Hire · ${coins(role.wage)}/day</button>${floorBtn(def)}</div></div>`;
+  const names = crew.slice(0, 3).map((s) => `<i>${'★'.repeat(s.skill || 1)}</i>${esc(s.name.split(' ')[0])}`).join(' · ');
+  return `<div class="isec"><div class="isec-h">STAFF<span>${crew.length ? `${crew.length} ${esc(role.name.toLowerCase())}${crew.length > 1 ? 's' : ''} · ${coins(crew.reduce((a, s) => a + (s.wage || 0), 0))}/day` : ''}</span></div>
+    <div class="staff-line">${icon('person')}<span>${names || '<em>nobody working: idle</em>'}</span>
+    <button class="ibtn small" data-act="hire" data-role="${def.role}">Hire +${coins(role.wage)}/d</button></div></div>`;
 }
 
 function hiveBody(state, lot) {
@@ -99,7 +121,8 @@ function shopBody(state, lot, def) {
   const goods = goodsSoldAt(b);
   const making = b.making ? `<div class="imaking">${goodIcon(b.making)}making <b>${esc(GOODS.find((g) => g.id === b.making)?.short || b.making)}</b>${bar(b.busy || 0, 'good')}</div>` : '';
   const aging = lot.b.type === 'meadery' && state.stock?.meadAging ? `<div class="imaking">${icon('cask')}<b>${Math.floor(state.stock.meadAging)}</b> casks ageing in the cellar</div>` : '';
-  const prices = goods.length ? `<div class="isec"><div class="isec-h">YOUR PRICE<span>vs the fair price</span></div>${goods.map((g) => priceRow(state, g)).join('')}</div>` : '';
+  const mix = goods.includes('jars') ? honeyMixRow(state) : '';
+  const prices = goods.length ? `<div class="isec"><div class="isec-h">YOUR PRICE<span>vs the market</span></div>${goods.map((g) => priceRow(state, g)).join('')}${mix}</div>` : '';
   const queue = Array.isArray(b.queue) ? b.queue.length : b.queue ?? 0;
   const counter = def.group === 'shop' || goods.length
     ? `<div class="istats">${stat('QUEUE', queue, queue > 8 ? 'warn' : '')}${stat('SERVED', b.servedToday ?? 0)}${stat('EARNED', coins(b.earnedToday ?? 0), 'good')}</div>`
@@ -126,9 +149,10 @@ function upgradeBlock(state, lot, def) {
 function lotHeader(lot, def) {
   const b = lot.b;
   const pips = [1, 2, 3].map((n) => `<i class="${n <= b.level ? 'on' : ''}"></i>`).join('');
+  const floor = def.group === 'shop' || def.sells ? `<button class="ifloor" data-act="floor"><kbd>O</kbd>floor</button>` : '';
   return `<div class="ihead">${buildingIcon(b.type, 'bico ihead-ico')}<div class="ihead-txt">
     <small>${esc(GROUPS[def.group]?.name || '')} · LOT ${esc(lot.id)}</small><b>${esc(b.name || def.name)}</b>
-    <span class="pips">${pips}<em>LV ${b.level}</em></span></div></div>`;
+    <span class="pips">${pips}<em>LV ${b.level}</em>${floor}</span></div></div>`;
 }
 
 function emptyLot(state, lot) {
@@ -190,7 +214,8 @@ export function createLotInspector(actions) {
     const key = [lot.id, lot.owned, b.type, b.level, b.alive, Math.round(b.stores || 0), Math.round(b.need || 0), b.leave,
       Math.round((b.bees || 0) * 100), (b.bloomFactor || 0).toFixed(2), Math.round((b.swarmRisk || 0) * 100), (b.bloom || 0).toFixed(2),
       Array.isArray(b.queue) ? b.queue.length : b.queue, b.servedToday, Math.round(b.earnedToday || 0), b.making, Math.round((b.busy || 0) * 20), crew,
-      JSON.stringify(state.prices), JSON.stringify(state.fair), state.stock?.meadAging].join('|');
+      JSON.stringify(state.prices), JSON.stringify(state.fair), JSON.stringify(state.fairTrend), state.jarPremium,
+      Object.values(state.honeyMix || {}).map((v) => Math.round(v * 100)).join(), state.stock?.meadAging].join('|');
     if (key !== lastKey) {
       lastKey = key;
       const r = render(state);

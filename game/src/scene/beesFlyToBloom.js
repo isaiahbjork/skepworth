@@ -39,7 +39,7 @@ export function createBeesFlyToBloom(scene) {
   const bees = new THREE.InstancedMesh(beeGeo, beeMat, MAX_BEES);
   bees.count = 0;
   bees.frustumCulled = false;
-  const dotMat = new THREE.MeshBasicMaterial({ color: '#ffbf1f', transparent: true, opacity: 0.95, depthWrite: false });
+  const dotMat = new THREE.MeshBasicMaterial({ color: '#ffb81c', transparent: true, opacity: 0.95, depthWrite: false });
   const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 5, 4), dotMat, MAX_DOTS);
   dots.count = 0;
   dots.frustumCulled = false;
@@ -54,16 +54,7 @@ export function createBeesFlyToBloom(scene) {
   });
   const glow = new THREE.Points(glowGeo, glowMat);
   glow.frustumCulled = false;
-  // and a fainter glow along each dotted flight line
-  const lineGlowPos = new Float32Array(MAX_DOTS * 3);
-  const lineGlowGeo = new THREE.BufferGeometry();
-  lineGlowGeo.setAttribute('position', new THREE.BufferAttribute(lineGlowPos, 3));
-  const lineGlow = new THREE.Points(lineGlowGeo, new THREE.PointsMaterial({
-    color: '#ffb000', size: 7 * Math.min(window.devicePixelRatio || 1, 2), sizeAttenuation: false, map: glowMat.map,
-    transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending,
-  }));
-  lineGlow.frustumCulled = false;
-  scene.add(bees, dots, glow, lineGlow);
+  scene.add(bees, dots, glow);
 
   // per-link flight geometry, cached by hive/forage pair
   const paths = new Map();
@@ -95,7 +86,7 @@ export function createBeesFlyToBloom(scene) {
     const dotGrow = 1 + 0.85 * zoomK, beeGrow = 1 + 0.5 * zoomK;
     const links = state.links || [];
     // a crowded hill shares the bees out, so streams stay threads and never a haze
-    const perLink = Math.max(3, Math.min(11, 120 / Math.max(1, links.length)));
+    const perLink = Math.max(4, Math.min(12, 160 / Math.max(1, links.length)));
     for (let li = 0; li < links.length; li++) {
       const link = links[li];
       const p = pathFor(link);
@@ -108,7 +99,6 @@ export function createBeesFlyToBloom(scene) {
           const wave = 0.5 + 0.5 * Math.sin(s * 9 - t * 3 + p.seed);
           dummy.position.copy(Q);
           dummy.scale.setScalar((0.045 + wave * 0.03) * dotGrow);
-          lineGlowPos[dn * 3] = Q.x; lineGlowPos[dn * 3 + 1] = Q.y; lineGlowPos[dn * 3 + 2] = Q.z;
           dummy.rotation.set(0, 0, 0);
           dummy.updateMatrix();
           dots.setMatrixAt(dn++, dummy.matrix);
@@ -154,13 +144,11 @@ export function createBeesFlyToBloom(scene) {
     bees.count = n;
     dots.count = dn;
     glowGeo.setDrawRange(0, streamed);
-    lineGlowGeo.setDrawRange(0, dn);
-    lineGlowGeo.attributes.position.needsUpdate = true;
     glowGeo.attributes.position.needsUpdate = true;
     bees.instanceMatrix.needsUpdate = true;
     dots.instanceMatrix.needsUpdate = true;
     dotMat.opacity = 0.6 + 0.35 * Math.min(1, flying);
-    glowMat.opacity = 0.5 * Math.min(1, 0.4 + flying);
+    glowMat.opacity = 0.35 * Math.min(1, 0.4 + flying);
   }
 
   return { update };

@@ -10,7 +10,7 @@ import { spawnVisitors, moveVisitors, serveQueues } from './visitorsWalkQueueAnd
 import { refreshFairPrices, visitorsToday, forecastTomorrow } from './demandAndFairPrice.js';
 import { closeDay, closeMonth, computeWorth, computeProgress, recordLoss, pushFx } from './ledgerAndMonthClose.js';
 import { computeWarnings } from './avoidableLossWarnings.js';
-import { computeRule } from './ruleBannerFormula.js';
+import { computeRule, computeChain } from './ruleBannerFormula.js';
 import { payWagesAndUpkeep } from './staffAndWages.js';
 import { planMonthEvents, eventsAtDawn, nextEvent } from './eventsThatShiftDemand.js';
 import { advanceWeather } from './weatherAndForecast.js';
@@ -51,6 +51,7 @@ export function hourly(s) {
   refreshTags(s);
   computeWarnings(s);
   computeRule(s);
+  computeChain(s);
   computeWorth(s);
   computeProgress(s);
   forecastTomorrow(s, nextEvent(s));

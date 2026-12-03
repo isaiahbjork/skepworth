@@ -12,7 +12,7 @@ import { soundsFollowTheVillage, wakeAudioOnFirstGesture, thunk, monthBell, togg
 const SECONDS_PER_HOUR = 3; // at 1x a village day (06:00-20:00) lasts 42 seconds
 
 const params = new URLSearchParams(location.search);
-const seed = Number(params.get('seed') || 7);
+const seed = Number(params.get('seed') || 12);
 const canvas = document.getElementById('world');
 if (params.get('hud') === 'compact') document.body.classList.add('hud-compact');
 const world = createWorld(canvas);

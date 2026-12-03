@@ -72,7 +72,24 @@ export function computeWarnings(s) {
     }
   }
 
-  // 6. honey waiting on the hives because the honey house cannot spin it all
+  // 6. a shelf that will run dry before closing at today's rate of sale
+  const hoursGone = Math.max(0.75, s.time.hour - 6);
+  for (const good of ['jars', 'cakes', 'candles', 'mead']) {
+    const sold = s.today.sold[good] ?? 0;
+    const stock = s.stock[good] ?? 0;
+    if (sold < 6 || stock < 1) continue;
+    const rate = sold / hoursGone;
+    const outAt = s.time.hour + stock / rate;
+    if (outAt < 19.5) {
+      const hh = Math.floor(outAt);
+      const mm = String(Math.floor((outAt - hh) * 6) * 10).padStart(2, '0');
+      const lost = (20 - outAt) * rate * s.fair[good] * 0.35;
+      w.push({ kind: 'stockout', cost: lost, text: `${good === 'jars' ? 'Honey jars' : good[0].toUpperCase() + good.slice(1)} run out at ${hh}:${mm}`,
+        fix: good === 'jars' ? 'jars +0.5 to slow the queue' : `${good} priced up, or more made` });
+    }
+  }
+
+  // 7. honey waiting on the hives because the honey house cannot spin it all
   if ((s.today.waitingKg ?? s.lastDay?.waitingKg ?? 0) > 6) {
     w.push({ kind: 'spin', cost: (s.today.waitingKg ?? 0) / KG_PER_JAR * s.fair.jars * 0.2,
       text: `${Math.round(s.today.waitingKg)} kg waiting on the hives: the Honey House is full`, fix: 'upgrade the extractor' });

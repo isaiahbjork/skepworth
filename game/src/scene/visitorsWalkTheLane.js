@@ -4,7 +4,7 @@
 // drinkers take a chair at the tea-room tables.
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { groundHeight, doorOf } from '../sim/layout.js';
+import { groundHeight, doorOf, LANE_Z } from '../sim/layout.js';
 import { lotById } from '../data/lots.js';
 import { TEA_SEATS } from './shopBuildings.js';
 
@@ -76,7 +76,7 @@ export function createVisitorsWalkTheLane(scene) {
       const look = KIND_LOOK[v.kind] || KIND_LOOK.villager;
       const n = typeof v.id === 'number' ? v.id : [...String(v.id)].reduce((a, c) => a + c.charCodeAt(0), 0);
       r = {
-        x: v.x, z: v.z, heading: v.heading || 0, phase: (n * 1.37) % 6.28, sit: 0, hop: 0,
+        x: v.x, z: v.z, heading: v.heading || 0, phase: (n * 1.37) % 6.28, sit: 0, hop: 0, big: 1,
         body: vivid(v.color || '#4f7cac'), skin: SKIN[n % SKIN.length], hat: look.hat,
         hatColor: new THREE.Color(look.color), scale: look.scale * (0.95 + (n % 7) * 0.02), wide: look.wide, seen: 0,
       };
@@ -113,16 +113,21 @@ export function createVisitorsWalkTheLane(scene) {
       const r = recFor(v);
       r.seen = frame;
       const sitting = v.state === 'sit' && seatOf(state, v);
-      const tx = sitting ? seat.x : v.x, tz = sitting ? seat.z : v.z;
+      const queuing = v.state === 'queue' || v.state === 'buy';
+      let tx = sitting ? seat.x : v.x, tz = sitting ? seat.z : v.z;
+      // our south-row shops face the viewer, so their line forms along the front, not the lane side
+      const shop = queuing && v.target ? lotById(v.target) : null;
+      const flip = shop && shop.zone === 'street' && shop.z > LANE_Z;
+      if (flip) tz = shop.z + (shop.z - v.z);
       const dx = tx - r.x, dz = tz - r.z;
       const far = dx * dx + dz * dz;
       if (far > 9) { r.x = tx; r.z = tz; } else { r.x += dx * k; r.z += dz * k; }
       const moving = Math.min(1, Math.sqrt(far) * 6);
       if (sitting) r.heading = seat.heading;
-      else if ((v.state === 'queue' || v.state === 'buy') && moving < 0.3 && v.target) {
+      else if (shop && moving < 0.3) {
         // waiting in line: face the counter
-        const lot = lotById(v.target);
-        if (lot) { const d = doorOf(lot); r.heading = Math.atan2(d.x - r.x, d.z - r.z); }
+        const d = doorOf(shop);
+        r.heading = Math.atan2(d.x - r.x, (flip ? 2 * shop.z - d.z : d.z) - r.z);
       } else if (moving > 0.08) r.heading = Math.atan2(dx, dz);
       r.phase += dt * (5 + moving * 9);
       r.sit += ((sitting ? 1 : 0) - r.sit) * k;
@@ -130,7 +135,9 @@ export function createVisitorsWalkTheLane(scene) {
       const bob = Math.abs(Math.sin(r.phase)) * 0.07 * moving * (1 - r.sit) + r.hop;
       const ground = groundHeight(r.x, r.z);
       const y = ground + bob + r.sit * 0.12;
-      const s = r.scale * size;
+      // people in a line stand a touch bigger so the queue at each counter reads
+      r.big += ((queuing ? 1.12 : 1) - r.big) * k;
+      const s = r.scale * size * r.big;
 
       dummy.position.set(r.x, ground + 0.025, r.z);
       dummy.rotation.set(0, 0, 0);

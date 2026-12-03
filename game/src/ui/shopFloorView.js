@@ -10,7 +10,7 @@ import { icon, goodIcon, moodFace, GOODS } from './drawnIcons.js';
 import { coins, el, esc } from './numberFormat.js';
 import { goodsSoldAt, priceRow } from './lotInspector.js';
 
-const MAX_CUSTOMERS = 7;
+const MAX_CUSTOMERS = 6;
 const short = (g) => GOODS.find((x) => x.id === g)?.short || g;
 
 function customersAt(state, lot) {
@@ -40,8 +40,8 @@ function customerRow(state, v) {
   const dear = price != null && pay > 0 && pay < price;
   const said = v.saw || (dear ? 'Too dear!' : '');
   const tone = /dear|long|no |sold out/i.test(said) ? 'bad' : said ? 'good' : 'quiet';
-  // until the sim gives a mood, the face reads the price against the purse
-  const mood = v.mood || v.saw ? v.mood ?? 0 : dear ? -0.6 : pay ? 0.6 : 0;
+  // until the sim gives a mood, the face reads what they said, else the price against the purse
+  const mood = v.mood ? v.mood : tone === 'bad' ? -0.6 : tone === 'good' ? 0.6 : dear ? -0.6 : pay ? 0.4 : 0;
   return `<div class="crow">${moodFace(mood, 'ico crow-mood')}
     <span class="crow-who"><b>${esc(v.name || 'Visitor')}</b><small style="color:${esc(v.color || '')}">${esc(kind)}</small></span>
     <span class="crow-want">${v.wants ? goodIcon(v.wants) : ''}${esc(short(v.wants || ''))}</span>

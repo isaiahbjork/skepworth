@@ -25,7 +25,7 @@
   letter-spacing: 0.06em; color: #fff3d6; background: linear-gradient(#6a4026, #3b2414);
   clip-path: polygon(0 0, 100% 0, calc(100% - 1.4rem) 50%, 100% 100%, 0 100%, 1.4rem 50%); }
 .ribbon i { font-style: normal; color: var(--gold-2); }
-.claims { display: flex; align-items: center; gap: 0.45rem; padding: 0.3rem 1rem; border-radius: 0.6rem; background: rgba(251, 243, 224, 0.94);
+.claims { display: flex; flex-wrap: wrap; justify-content: center; max-width: 72rem; align-items: center; gap: 0.1rem 0.4rem; padding: 0.3rem 1rem; border-radius: 0.6rem; background: rgba(251, 243, 224, 0.94);
   border: 0.12rem solid var(--edge); box-shadow: var(--shadow); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; }
 .claims b { font-family: var(--serif); font-weight: 900; font-size: 1.4rem; color: #a8650a; }
 .claims i { font-style: normal; color: var(--gold); }
@@ -124,41 +124,45 @@
 .lp-empty { margin: auto; font-size: 1.6rem; }
 .lp-empty + .lp-continue { align-self: center; }
 
-/* ---------- shop floor ---------- */
-.floor-panel { position: absolute; left: 0.6rem; top: 4.8rem; width: 31rem; max-height: calc(100% - 5.4rem); padding: 0.6rem 0.8rem 0.7rem;
+/* ---------- shop floor: seen mostly as a 253px thumbnail, so the heading, faces and prices are big ---------- */
+.floor-panel { position: absolute; left: 0.6rem; top: 4.8rem; width: 33rem; max-height: calc(100% - 5.4rem); padding: 0.6rem 0.9rem 0.7rem;
   display: flex; flex-direction: column; gap: 0.45rem; overflow: hidden; }
-.floor-side { position: absolute; right: 0.6rem; top: 4.8rem; width: 20rem; padding: 0.6rem 0.8rem 0.7rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.floor-side { position: absolute; right: 0.6rem; top: 4.8rem; width: 21rem; padding: 0.6rem 0.8rem 0.7rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .floor-side:empty { display: none; }
-.fp-head { display: flex; align-items: center; gap: 0.55rem; }
-.fp-head .fp-ico { width: 3.3rem; height: 3.3rem; background: var(--paper-2); border: 0.12rem solid var(--edge); border-radius: 0.6rem; padding: 0.25rem; }
+.fp-head { display: flex; align-items: center; gap: 0.6rem; }
+.fp-head .fp-ico { width: 4rem; height: 4rem; background: var(--paper-2); border: 0.12rem solid var(--edge); border-radius: 0.7rem; padding: 0.3rem; }
 .fp-title { flex: 1; display: flex; flex-direction: column; }
-.fp-title small { font-family: var(--serif); font-size: 1.3rem; font-weight: 900; letter-spacing: 0.04em; color: var(--bad); line-height: 1; }
-.fp-title b { font-family: var(--serif); font-weight: 800; font-size: 1.8rem; line-height: 1.05; }
-.fp-why { display: flex; align-items: center; gap: 0.35rem; font-size: 1.05rem; padding: 0.2rem 0.5rem; background: #fde7c4; border-radius: 0.5rem; }
-.fp-why .ico { width: 1.4rem; height: 1.4rem; }
-.fp-why b { font-family: var(--serif); color: var(--bad); }
+.fp-title small { font-family: var(--serif); font-size: 2.35rem; font-weight: 900; letter-spacing: 0.01em; color: var(--bad); line-height: 0.95; white-space: nowrap; }
+.fp-head > .ibtn { align-self: flex-start; padding: 0.15rem 0.4rem; font-size: 0.9rem !important; }
+.fp-title b { font-family: var(--serif); font-weight: 800; font-size: 1.5rem; line-height: 1.1; }
+.floor-panel .istat b { font-size: 1.75rem; }
+.floor-panel .istat small { font-size: 0.9rem; }
+.fp-why { display: flex; align-items: center; gap: 0.35rem; font-size: 1.1rem; padding: 0.2rem 0.5rem; background: #fde7c4; border-radius: 0.5rem; }
+.fp-why .ico { width: 1.5rem; height: 1.5rem; }
+.fp-why b { font-family: var(--serif); color: var(--bad); font-size: 1.25rem; }
 .clist { display: flex; flex-direction: column; }
-.floor-panel .isec-h, .floor-side .isec-h { font-size: 1.15rem; color: var(--ink); }
-.crow { display: grid; grid-template-columns: 2.1rem 1fr 5.2rem 3.8rem 7rem; align-items: center; gap: 0.35rem; padding: 0.22rem 0;
-  border-bottom: 0.1rem dashed var(--edge); font-size: 1.05rem; }
-.crow-mood { width: 2rem !important; height: 2rem !important; }
+.floor-panel .isec-h, .floor-side .isec-h { font-size: 1.45rem; font-family: var(--serif); font-weight: 900; color: var(--ink); letter-spacing: 0.02em; }
+.floor-panel .isec-h span, .floor-side .isec-h span { font-family: var(--cond); font-size: 1.1rem; font-weight: 700; color: var(--ink-2); }
+.crow { display: grid; grid-template-columns: 2.7rem minmax(0, 1fr) 5.4rem 4.4rem 7.6rem; align-items: center; gap: 0.4rem; padding: 0.25rem 0;
+  border-bottom: 0.1rem dashed var(--edge); font-size: 1.15rem; }
+.crow-mood { width: 2.6rem !important; height: 2.6rem !important; }
 .crow-who { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
-.crow-who b { font-size: 1.15rem; }
-.crow-who small { font-size: 0.9rem; font-weight: 700; filter: brightness(0.8); }
-.crow-want { display: flex; align-items: center; gap: 0.2rem; }
-.crow-want .ico { width: 1.5rem; height: 1.5rem; }
-.crow-pay { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--serif); font-weight: 800; font-size: 1.25rem; line-height: 1; }
+.crow-who b { font-size: 1.35rem; }
+.crow-who small { font-size: 0.95rem; font-weight: 700; filter: brightness(0.8); }
+.crow-want { display: flex; align-items: center; gap: 0.2rem; font-weight: 700; }
+.crow-want .ico { width: 1.8rem; height: 1.8rem; }
+.crow-pay { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--serif); font-weight: 900; font-size: 1.6rem; line-height: 1; }
 .crow-pay small { font-family: var(--cond); font-size: 0.75rem; font-weight: 600; color: var(--ink-2); }
-.crow-said { font-weight: 700; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crow-said { font-weight: 700; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crow-said.quiet { font-weight: 600; color: var(--ink-2); font-style: italic; }
-.frow { display: grid; grid-template-columns: 1.5rem 1fr auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 0.35rem; font-size: 1rem;
-  padding: 0.2rem 0; border-bottom: 0.1rem dashed var(--edge); }
-.frow .ico { width: 1.5rem; height: 1.5rem; grid-row: span 2; }
+.frow { display: grid; grid-template-columns: 2rem 1fr auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 0.4rem; font-size: 1rem;
+  padding: 0.25rem 0; border-bottom: 0.1rem dashed var(--edge); }
+.frow .ico { width: 2rem; height: 2rem; grid-row: span 2; }
 .frow-who { display: flex; flex-direction: column; line-height: 1.05; grid-row: span 2; min-width: 0; }
-.frow-who b { font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.frow-who small { font-size: 0.9rem; color: var(--ink-2); }
-.frow .skill { font-size: 1.15rem; }
-.frow-wage { font-size: 0.95rem; color: var(--ink-2); text-align: right; }
+.frow-who b { font-size: 1.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frow-who small { font-size: 0.95rem; color: var(--ink-2); }
+.frow .skill { font-size: 1.5rem; line-height: 1; }
+.frow-wage { font-size: 1rem; color: var(--ink-2); text-align: right; }
 .frow .ibtn, .frow-max { grid-column: 3 / span 2; justify-self: end; }
 .frow-max { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; color: #a8650a; }
 

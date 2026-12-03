@@ -6,6 +6,23 @@ import { flightToday } from './weatherAndForecast.js';
 
 const f2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
 
+// today's chain, link by link, with live numbers: bloom -> hives -> honey house -> works -> shops -> coin
+export function computeChain(s) {
+  const lots = s.lots.filter((l) => l.b);
+  const made = (t) => Math.round(lots.filter((l) => l.b.type === t).reduce((a, l) => a + (l.b.madeToday ?? 0), 0));
+  const forage = lots.filter((l) => l.b.group === 'forage');
+  const blooming = forage.filter((l) => l.b.inBloom).length;
+  s.chain = [
+    { key: 'bloom', label: 'BLOOM', value: `${blooming}/${forage.length} fields` },
+    { key: 'hives', label: 'HIVES', value: `${Math.round(s.lastHoneyKg ?? 0)} kg` },
+    { key: 'honeyhouse', label: 'HONEY HOUSE', value: `${Math.round(s.today.jarsIn ?? 0)} jars` },
+    { key: 'works', label: 'WORKS', value: `${made('bakehouse')} cakes · ${made('chandlery')} candles · ${made('meadery')} mead` },
+    { key: 'shops', label: 'SHOPS', value: `${s.today.served} served` },
+    { key: 'coin', label: 'COIN', value: `+${Math.round(s.today.income)}` },
+  ];
+  return s.chain;
+}
+
 export function computeRule(s) {
   const hives = hiveLots(s).filter((l) => l.b.alive);
   const n = hives.length;

@@ -6,7 +6,7 @@ import { icon } from './drawnIcons.js';
 import { coins, el, esc } from './numberFormat.js';
 
 const CLAIMS = [
-  ['buildings', 'BUILDINGS'], ['upgrades', 'UPGRADES'], ['goods', 'GOODS'], ['visitorKinds', 'VISITOR KINDS'],
+  ['buildings', 'BUILDINGS'], ['upgrades', 'UPGRADES'], ['goods', 'GOODS'], ['honeys', 'HONEYS'], ['lots', 'LOTS'], ['visitorKinds', 'VISITOR KINDS'],
   ['roles', 'STAFF ROLES'], ['weathers', 'WEATHERS'], ['months', 'BLOOM MONTHS'], ['years', 'YEARS'],
 ];
 

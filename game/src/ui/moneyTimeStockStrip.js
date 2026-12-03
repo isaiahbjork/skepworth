@@ -44,8 +44,8 @@ export function createMoneyTimeStockStrip(actions) {
     </div>
     <div class="strip-cell strip-time">
       <span class="dial-slot"></span>
-      <span class="time-text"><b class="time-date"></b><span class="time-clock"></span></span>
-      <span class="frost hidden">${icon('frost', 'ico frost-ico')}<span><small>FROST IN</small><b></b></span></span>
+      <span class="time-text"><b class="time-date"></b>
+        <span class="time-sub"><span class="time-clock"></span><span class="frost hidden">${icon('frost', 'ico frost-ico')}<b></b></span></span></span>
     </div>
     <div class="strip-cell strip-weather">
       <span class="wx-now"></span>
@@ -85,8 +85,8 @@ export function createMoneyTimeStockStrip(actions) {
       parts.moneyToday.textContent = `${signed(v)} today`;
     });
     once('month', t.month, (m) => (parts.dial.innerHTML = seasonDial(m || 0)));
-    setText(parts.date, `${(t.monthName || '').toUpperCase()} ${t.dayOfMonth || 1}/4`);
-    setText(parts.clock, `YEAR ${t.year || 1} · ${clock(t.hour)}`);
+    setText(parts.date, `${(t.monthName || '').toUpperCase()} ${t.dayOfMonth || 1}/4 · Y${t.year || 1}`);
+    setText(parts.clock, clock(t.hour));
     const w = state.weather || {};
     const tm = state.tomorrow || {};
     once('wx', `${w.id}|${tm.id}`, () => {
@@ -100,7 +100,7 @@ export function createMoneyTimeStockStrip(actions) {
     once('frost', frostIn, (d) => {
       parts.frost.classList.toggle('hidden', !(d > 0));
       parts.frost.classList.toggle('near', d > 0 && d <= 8);
-      parts.frost.querySelector('b').textContent = `${d} ${d === 1 ? 'DAY' : 'DAYS'}`;
+      parts.frost.querySelector('b').textContent = `FROST IN ${d} ${d === 1 ? 'DAY' : 'DAYS'}`;
     });
     const s = state.stock || {};
     for (const g of STOCK) {
