@@ -90,6 +90,7 @@ function nextStop(s, v) {
       const score = (st.pull ?? 0.8) * 3 - (l.b.queue?.length ?? 0) * 0.45 - Math.abs(l.x - v.x) * 0.05 + s.rng() * 0.8;
       if (score > bestScore) { bestScore = score; best = l; }
     }
+    if (v.wants !== good) v.saw = null; // a new errand: what they said about the last one no longer applies
     v.wants = good;
     v.target = best.id;
     // what they will pay for it, and how they feel about your price before they reach the counter
