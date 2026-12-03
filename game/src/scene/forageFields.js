@@ -3,6 +3,10 @@
 // buds out of season, the orchard fruits in autumn, and everything goes bare under snow in winter.
 
 import * as THREE from '../../vendor/three.module.min.js';
+import { CELL_R, insideHex } from './honeycombGeometry.js';
+
+// flowers fill the hexagonal bed inside the cell's wax rim
+const BED_R = CELL_R - 0.36;
 
 const plantMat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
 const GEO = {
@@ -53,14 +57,16 @@ class Layer {
   }
 }
 
-// jittered grid of points over the lot
-function scatter(rand, n, half = 1.3) {
+// jittered grid of points filling the hexagonal bed (n is roughly how many land inside)
+function scatter(rand, n) {
   const pts = [];
-  const side = Math.ceil(Math.sqrt(n));
+  const half = BED_R;
+  const side = Math.ceil(Math.sqrt(n * 1.5));
   const step = (half * 2) / side;
   for (let i = 0; i < side; i++) for (let j = 0; j < side; j++) {
-    if (pts.length >= n) break;
-    pts.push([-half + (i + 0.5) * step + (rand() - 0.5) * step * 0.9, -half + (j + 0.5) * step + (rand() - 0.5) * step * 0.9]);
+    const x = -half + (i + 0.5) * step + (rand() - 0.5) * step * 0.9;
+    const z = -half + (j + 0.5) * step + (rand() - 0.5) * step * 0.9;
+    if (insideHex(x, z, BED_R)) pts.push([x, z]);
   }
   return pts;
 }
@@ -77,11 +83,12 @@ const PLANTERS = {
   },
   lavender(ctx, lv) {
     const { rand, h } = ctx;
-    const rows = lv >= 2 ? 6 : 5, bushes = [], spikes = [];
+    const rows = lv >= 2 ? 7 : 6, bushes = [], spikes = [];
     for (let r = 0; r < rows; r++) {
-      const z = -1.15 + (r * 2.3) / (rows - 1);
-      for (let k = 0; k < 9; k++) {
-        const x = -1.2 + k * 0.3 + (rand() - 0.5) * 0.05;
+      const z = -1.4 + (r * 2.8) / (rows - 1);
+      for (let k = 0; k < 11; k++) {
+        const x = -1.5 + k * 0.3 + (rand() - 0.5) * 0.05;
+        if (!insideHex(x, z, BED_R)) continue;
         bushes.push(item(x, h(x, z) + 0.1, z, 0.22, pick(rand, ['#8fae86', '#9cb893', '#86a57e']), { sy: 0.17 }));
         spikes.push(item(x, h(x, z) + 0.27, z, 0.19, pick(rand, ['#9b7fd1', '#8a6cc8', '#a98ce0', '#7f63bf']), { sy: 0.16, sx: 0.2 }));
       }
@@ -127,11 +134,12 @@ const PLANTERS = {
   sunflower(ctx, lv) {
     const { rand, h } = ctx;
     const stalks = [], leaves = [], heads = [], eyes = [];
-    const rows = 3 + (lv >= 2 ? 1 : 0), per = 6;
+    const rows = 4 + (lv >= 2 ? 1 : 0), per = 7;
     for (let r = 0; r < rows; r++) {
-      const z = -1.1 + (r * 2.2) / (rows - 1);
+      const z = -1.3 + (r * 2.6) / (rows - 1);
       for (let k = 0; k < per; k++) {
-        const x = -1.15 + k * 0.46 + (r % 2) * 0.12 + (rand() - 0.5) * 0.08;
+        const x = -1.4 + k * 0.46 + (r % 2) * 0.12 + (rand() - 0.5) * 0.08;
+        if (!insideHex(x, z, BED_R - 0.1)) continue;
         const y = h(x, z), tall = 0.95 + rand() * 0.35 + lv * 0.08 - r * 0.04;
         stalks.push(item(x, y, z, 1, '#5d9e3a', { sy: tall }));
         leaves.push(item(x + 0.08, y + tall * 0.45, z, 0.16, '#6fb244', { sy: 0.05, sz: 0.09, rz: 0.4 }));
@@ -156,18 +164,16 @@ const PLANTERS = {
 // hurdle fences, signs and a scarecrow: the visible parts levels 2 and 3 add to any field
 function fieldDressing(kit, lv, type) {
   if (lv >= 2) {
-    for (let i = 0; i < 5; i++) {
-      const x = -1.2 + i * 0.6;
-      kit.box('#a87a4a', 0.05, 0.36, 0.05, x, 0, 1.42);
-      if (i < 4) {
-        kit.box('#c49a64', 0.6, 0.04, 0.03, x + 0.3, 0.26, 1.42);
-        kit.box('#c49a64', 0.6, 0.04, 0.03, x + 0.3, 0.13, 1.42);
-      }
-    }
+    // a bee hotel on a post: bundles of hollow stems under a little roof
+    const x = type === 'orchard' ? -1.05 : 1.05, z = 0.85;
+    kit.box('#8a5631', 0.07, 0.6, 0.07, x, 0, z);
+    kit.box('#b07a45', 0.36, 0.3, 0.2, x, 0.6, z);
+    for (let k = 0; k < 6; k++) kit.cyl('#e8c27a', 0.04, 0.04, 0.03, x - 0.11 + (k % 3) * 0.11, 0.68 + Math.floor(k / 3) * 0.12, z + 0.1, { rx: Math.PI / 2, seg: 6, vary: 0.08 });
+    kit.gable('#c8553a', 0.46, 0.16, 0.3, x, 0.9, z);
   }
   if (lv >= 3) {
     // a scarecrow with a straw hat keeps watch over the best fields
-    const x = type === 'orchard' ? 0 : 1.2, z = type === 'orchard' ? 0 : -1.25;
+    const x = type === 'orchard' ? 0 : 0.95, z = type === 'orchard' ? 0 : -1.05;
     kit.box('#8a5631', 0.05, 1.1, 0.05, x, 0, z);
     kit.box('#8a5631', 0.6, 0.05, 0.05, x, 0.75, z);
     kit.box('#d6453a', 0.28, 0.32, 0.18, x, 0.55, z);

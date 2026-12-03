@@ -1,15 +1,14 @@
 // Coins you can see arriving: every new coin event in state.fx launches gold coins from the shop
 // that earned them, arcing up to the money counter in the top strip, and the counter ticks up only
-// as each coin lands. Float events rise as coloured text over their lot ("+12 kg", "Swarmed!").
+// as each coin lands. (The "+N" numbers rising over the shops are risingCoinNumbers.js.)
 // For still screenshots an fx may carry freezeAt (0..1): its coins hold mid-arc at that point of
 // the flight (with a jitter seeded by the fx id, so the shot is the same every time).
 
-import { groundHeight } from '../sim/layout.js';
 import { icon } from './drawnIcons.js';
-import { coins, esc, el } from './numberFormat.js';
+import { coins, el } from './numberFormat.js';
+import { fxAnchor } from './risingCoinNumbers.js';
 
 const FLIGHT_MS = 1050;
-const FLOAT_MS = 1600;
 const MAX_COINS = 36;
 
 // a repeatable 0..1 from an fx id and a salt
@@ -31,14 +30,8 @@ export function createCoinsFlyToTheTill(layer, strip) {
   let shown = null;
   let lastT = performance.now();
   let flying = 0;
+  let primed = false;
   const frozen = new Map(); // fx id -> elements held mid-flight for a still shot
-
-  function lotPoint(state, fx) {
-    const lot = fx.lot ? state.lots?.find((l) => l.id === fx.lot) : null;
-    const x = fx.x ?? lot?.x ?? 0;
-    const z = fx.z ?? lot?.z ?? 0;
-    return { x, z, y: groundHeight(x, z) + 2.4 };
-  }
 
   function tillPoint() {
     const a = strip.tillEl.querySelector('.till-coin').getBoundingClientRect();
@@ -92,18 +85,6 @@ export function createCoinsFlyToTheTill(layer, strip) {
     }
   }
 
-  function floatText(from, text, tone, id, freezeAt) {
-    const f = el('div', `fly-float ${tone || 'good'}`, esc(text));
-    layer.appendChild(f);
-    const anim = f.animate([
-      { transform: `translate(${from.x}px, ${from.y}px) translate(-50%, 0) scale(0.7)`, opacity: 0 },
-      { transform: `translate(${from.x}px, ${from.y - 18}px) translate(-50%, 0) scale(1.1)`, opacity: 1, offset: 0.18 },
-      { transform: `translate(${from.x}px, ${from.y - 52}px) translate(-50%, 0) scale(1)`, opacity: 0 },
-    ], { duration: FLOAT_MS, easing: 'ease-out' });
-    if (freezeAt != null) hold(id, f, anim, FLOAT_MS * 0.3);
-    else anim.onfinish = () => f.remove();
-  }
-
   // onlyLot: on the shop floor, only the shop being watched sends coins up
   function update(state, world, active, onlyLot = null) {
     const now = performance.now();
@@ -114,18 +95,15 @@ export function createCoinsFlyToTheTill(layer, strip) {
       live.add(fx.id);
       if (seen.has(fx.id)) continue;
       seen.add(fx.id);
-      if (!active || !world?.project || (onlyLot && fx.lot !== onlyLot)) continue;
-      const pt = lotPoint(state, fx);
-      const p = world.project(pt.x, pt.y, pt.z);
-      if (!p.visible) continue;
-      if (fx.kind === 'coin') {
-        const amount = amountOf(fx);
-        launchCoins(p, amount, fx.id, fx.freezeAt);
-        floatText(p, fx.text || `+${coins(amount)}`, fx.tone || 'good', fx.id, fx.freezeAt);
-      } else {
-        floatText(p, fx.text || '', fx.tone, fx.id, fx.freezeAt);
-      }
+      // sales already on the books when the HUD first looks are not flown again (a still shot
+      // shows them as rising numbers instead), unless staged to hold mid-flight with freezeAt
+      if (!primed && fx.freezeAt == null) continue;
+      if (fx.kind !== 'coin' || !active || !world?.project || (onlyLot && fx.lot !== onlyLot)) continue;
+      const at = fxAnchor(state, fx);
+      const p = at && world.project(at.x, at.y, at.z);
+      if (p?.visible) launchCoins(p, amountOf(fx), fx.id, fx.freezeAt);
     }
+    primed = true;
     for (const id of seen) if (!live.has(id)) seen.delete(id);
     for (const [id, nodes] of frozen) {
       if (live.has(id)) continue;

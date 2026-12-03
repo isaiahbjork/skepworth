@@ -4,6 +4,7 @@
 
 import * as THREE from '../../vendor/three.module.min.js';
 import { groundHeight, LANE_Z } from '../sim/layout.js';
+import { hexPaverTexture } from './honeycombGeometry.js';
 
 const SIZE = 150;
 const SEGS = 150;
@@ -46,38 +47,6 @@ function buildTerrain() {
   return mesh;
 }
 
-// a canvas of rounded cobbles for the lane, warm and pale so walkers read against it
-function cobbleTexture() {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 128;
-  const x = c.getContext('2d');
-  x.fillStyle = '#b9a88c';
-  x.fillRect(0, 0, 256, 128);
-  let seed = 7;
-  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let row = 0; row < 8; row++) {
-    const off = row % 2 ? 8 : 0;
-    for (let col = -1; col < 17; col++) {
-      const cx = col * 16 + off + (r() - 0.5) * 3, cy = row * 16 + 8 + (r() - 0.5) * 2;
-      const l = 0.85 + r() * 0.25;
-      const base = [232 * l, 216 * l, 186 * l].map((v) => Math.min(255, Math.round(v)));
-      x.fillStyle = `rgb(${base[0]},${base[1]},${base[2]})`;
-      x.beginPath();
-      x.ellipse(cx, cy, 6.6 + r(), 6.0 + r() * 0.6, r(), 0, Math.PI * 2);
-      x.fill();
-      x.fillStyle = 'rgba(255,255,255,0.22)';
-      x.beginPath();
-      x.ellipse(cx - 1.5, cy - 2, 3, 2, 0, 0, Math.PI * 2);
-      x.fill();
-    }
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 4;
-  return t;
-}
-
 // a flat ribbon laid over the ground between two points (paths, kerbs)
 export function groundStrip(points, width, color, lift = 0.02, steps = 2) {
   const verts = [];
@@ -112,8 +81,10 @@ export function createHillsideAndLane(scene) {
   const laneW = 2.7;
   const laneG = new THREE.PlaneGeometry(60, laneW, 1, 1);
   laneG.rotateX(-Math.PI / 2);
-  const tex = cobbleTexture();
-  tex.repeat.set(60 / 2.2, laneW / 1.1);
+  // hexagonal pavers, a few of them honey-gold: the high street is laid like a honeycomb
+  const paver = hexPaverTexture(16, ['#eadfc4', '#dfd0ae', '#f1e7cf', '#d8c8a4'], '#a9967a', '#f0c050', 7);
+  const tex = paver.texture;
+  tex.repeat.set(60 / 2.4, laneW / (2.4 * paver.periodY / paver.periodX));
   const lane = new THREE.Mesh(laneG, new THREE.MeshLambertMaterial({ map: tex }));
   lane.position.set(-12, 0.02, LANE_Z);
   lane.receiveShadow = true;

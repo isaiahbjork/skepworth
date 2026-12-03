@@ -1,10 +1,10 @@
-// The banner under the top strip: the game's core rule as a headline, and today's numbers as a
-// formula ("HONEY TODAY 42 kg = 9 HIVES x BLOOM 0.86 x FLIGHT 1.10") split into tiles so each
-// number reads on its own. A running village event hangs under it with its days-left countdown.
-// Headline and formula shrink to fit the gap between the ledger and the inspector card.
+// The banner under the top strip: the game's core rule as a headline; the bloom-to-coin chain of
+// linked chips with today's numbers; the honey formula ("HONEY TODAY 42 kg = 9 HIVES x BLOOM 0.86
+// x FLIGHT 1.10") split into small tiles; and today's FLOW: visitors, served, turned away, lost to
+// the rival, average spend. Each line shrinks to fit the gap between the ledger and the inspector.
 
-import { el, esc } from './numberFormat.js';
-import { icon } from './drawnIcons.js';
+import { coins, el, esc } from './numberFormat.js';
+import { chainHtml } from './bloomToCoinChain.js';
 
 // wrap every number in <b> so the figures stand out from the words
 function emphasiseNumbers(text) {
@@ -34,46 +34,65 @@ function fitWidth(node, maxWidth) {
   if (w > maxWidth && maxWidth > 0) node.style.setProperty('--fit', Math.max(0.55, (maxWidth / w) * 0.98).toFixed(3));
 }
 
+// today's flow of people through the village, live: who came, who was served, who walked away
+function flowLine(state) {
+  const t = state.today || {};
+  const served = t.served ?? 0;
+  const parts = [];
+  if (state.dayVisitors != null) parts.push([coins(state.dayVisitors), 'VISITORS TODAY']);
+  parts.push([coins(served), 'SERVED']);
+  if (t.turnedAway?.price) parts.push([coins(t.turnedAway.price), 'TOO DEAR', 'bad']);
+  if (state.rival?.took) parts.push([coins(state.rival.took), `TURNED TO ${state.rival.name.toUpperCase()}`, 'bad']);
+  if (served > 0 && t.income) parts.push([(t.income / served).toFixed(1), 'AVG SPEND', 'good']);
+  if (!served && !state.dayVisitors) return '';
+  return parts.map(([n, label, tone]) => `<span${tone ? ` class="${tone}"` : ''}><b>${n}</b> ${esc(label)}</span>`).join('<i>·</i>');
+}
+
 export function createRuleBanner() {
   const root = el('div', 'rule-banner');
-  root.innerHTML = `<div class="rule-head"></div><div class="rule-formula"></div><div class="rule-event"></div>`;
+  root.innerHTML = `<div class="rule-head"></div><div class="rule-chain"></div><div class="rule-formula"></div><div class="rule-flow"></div>`;
   const head = root.querySelector('.rule-head');
+  const chain = root.querySelector('.rule-chain');
   const formula = root.querySelector('.rule-formula');
-  const event = root.querySelector('.rule-event');
+  const flow = root.querySelector('.rule-flow');
   let lastKey = '';
 
-  // stacked (full HUD): each line fits on its own; one row (compact HUD): the row fits as a whole
+  // stacked (full HUD): each line fits on its own; compact HUD (a grid): headline + formula fit as one row
   function fit() {
-    for (const n of [root, head, formula, event]) n.style.removeProperty('--fit');
+    for (const n of [root, head, chain, formula, flow]) n.style.removeProperty('--fit');
     const max = root.clientWidth;
-    if (getComputedStyle(root).flexDirection === 'row') {
+    if (getComputedStyle(root).display === 'grid') {
       const gap = parseFloat(getComputedStyle(root).columnGap) || 0;
-      const w = head.scrollWidth + formula.scrollWidth + gap;
+      const second = chain.childElementCount ? chain : formula; // the compact row: headline + chain (or formula)
+      const w = head.scrollWidth + second.scrollWidth + gap;
       if (w > max && max > 0) root.style.setProperty('--fit', Math.max(0.5, (max / w) * 0.97).toFixed(3));
+      fitWidth(flow, max);
       return;
     }
     fitWidth(head, max);
+    fitWidth(chain, max);
     fitWidth(formula, max);
-    fitWidth(event, max);
+    fitWidth(flow, max);
   }
   document.fonts?.ready.then(() => { lastKey = ''; });
 
   function update(state) {
     const r = state.rule || {};
-    const ev = state.event;
-    const key = `${r.headline}|${r.formula}|${ev ? ev.id + ev.daysLeft : ''}|${!!state.selected}`;
+    const flowHtml = flowLine(state);
+    const chainRow = chainHtml(state.chain);
+    const key = `${r.headline}|${r.formula}|${flowHtml}|${chainRow}|${!!state.selected}`;
     if (key === lastKey) return;
     lastKey = key;
-    head.textContent = r.headline || '';
+    // "BLOOM FEEDS THE HIVE · THE HIVE FEEDS THE STREET": the compact HUD shows only the first clause
+    const [first, ...rest] = String(r.headline || '').split(/\s·\s/);
+    head.innerHTML = esc(first) + (rest.length ? `<span class="rule-head-more"> · ${esc(rest.join(' · '))}</span>` : '');
+    chain.innerHTML = chainRow;
+    chain.classList.toggle('hidden', !chainRow);
+    root.classList.toggle('has-chain', !!chainRow);
     formula.innerHTML = formulaTiles(r.formula);
+    flow.innerHTML = flowHtml;
+    flow.classList.toggle('hidden', !flowHtml);
     root.classList.toggle('hidden', !r.headline && !r.formula);
-    if (ev) {
-      const left = ev.daysLeft != null ? `${ev.daysLeft} ${ev.daysLeft === 1 ? 'DAY' : 'DAYS'} LEFT` : '';
-      event.innerHTML = `${icon('clock')}<b>${esc(ev.name)}</b><span>${esc(ev.desc || '')}</span>${left ? `<em>${left}</em>` : ''}`;
-      event.classList.remove('hidden');
-    } else {
-      event.classList.add('hidden');
-    }
     fit();
     if (!root.clientWidth) lastKey = ''; // hidden (another screen is up): fit again once it shows
   }

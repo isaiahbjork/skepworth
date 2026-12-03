@@ -7,6 +7,7 @@ import { LANE_Z } from '../sim/layout.js';
 import { Kit } from './toyKit.js';
 import { terrainHeight } from './hillsideAndLane.js';
 import { bunting } from './shopBuildings.js';
+import { hexPadGeometry, hexRimGeometry, hexPaverTexture } from './honeycombGeometry.js';
 
 const STONES = ['#d9cfbb', '#cbbfa6', '#e6dcc7', '#bfb299', '#d3c6ab'];
 
@@ -140,6 +141,20 @@ export function createVillageWallsAndGate(scene) {
   signBack.position.x = W - 0.04;
   signBack.rotation.y = -Math.PI / 2;
   scene.add(signBack);
+
+  // the honey plaza inside the gate: a big hexagon of golden pavers in a low wax kerb, the first
+  // cell of the comb every visitor steps onto
+  const plazaAt = { x: -14.35, z: LANE_Z };
+  const gold = hexPaverTexture(14, ['#f4d27a', '#efc45c', '#f7dc94', '#e9b84a'], '#b98a3a', '#fff0c0', 5);
+  gold.texture.repeat.set(1.3, 1.3);
+  const plaza = new THREE.Mesh(hexPadGeometry(plazaAt, 1.55, 0.04, 3), new THREE.MeshLambertMaterial({ map: gold.texture }));
+  plaza.position.set(plazaAt.x, 0, plazaAt.z);
+  plaza.receiveShadow = true;
+  const kerb = new THREE.Mesh(hexRimGeometry(plazaAt, 1.68, 0.16, 0.07, 3),
+    new THREE.MeshPhongMaterial({ color: '#f0ae2a', emissive: new THREE.Color('#c26a00'), emissiveIntensity: 0.18, shininess: 38, side: THREE.DoubleSide }));
+  kerb.position.copy(plaza.position);
+  kerb.receiveShadow = true;
+  scene.add(plaza, kerb);
 
   const haloMat = new THREE.SpriteMaterial({ map: haloTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
   const halos = lamps.map((p) => {

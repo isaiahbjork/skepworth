@@ -118,8 +118,8 @@ export function buildTearoom(kit, lv) {
   });
   if (lv >= 2) {
     // a white picket fence round the tea garden
-    for (let i = 0; i < 13; i++) kit.box(PAL.white, 0.06, 0.3, 0.05, -1.3 + i * 0.217, 0, 1.46, { vary: 0 });
-    kit.box(PAL.white, 2.7, 0.05, 0.04, 0, 0.2, 1.46, { vary: 0 });
+    for (let i = 0; i < 9; i++) kit.box(PAL.white, 0.06, 0.3, 0.05, -0.86 + i * 0.215, 0, 1.4, { vary: 0 });
+    kit.box(PAL.white, 1.78, 0.05, 0.04, 0, 0.2, 1.4, { vary: 0 });
   }
   if (lv >= 3) {
     // lanterns and bunting along the eaves

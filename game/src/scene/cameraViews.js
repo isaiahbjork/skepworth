@@ -14,6 +14,11 @@ const DIST = 140;          // how far back the eye sits (orthographic, so only c
 
 // world boxes each framed view must show
 const VILLAGE_BOX = { x0: -17.2, x1: 14.0, z0: -13.7, z1: 8.7, y0: 0, y1: 3.0 };
+// the cover: the whole high street and the first two meadow rows, a little closer than overview
+const COVER_BOX = { x0: -13.2, x1: 9.8, z0: -5.4, z1: 8.1, y0: 0, y1: 2.6 };
+const COVER_BAND = { top: 0.2, bottom: 0.24, left: 0.0, right: 0.8 };
+// ?cam=cover makes the cover the default play view (for A/B tests of the screenshot)
+const COVER_IS_DEFAULT = typeof location !== 'undefined' && new URLSearchParams(location.search).get('cam') === 'cover';
 const STREET_BOX = { x0: -16.8, x1: 13.8, z0: -5.4, z1: 8.6, y0: 0, y1: 2.6 };
 
 const tmpV = new THREE.Vector3();
@@ -67,6 +72,11 @@ export function createCameraViews(camera) {
     if (name === 'street') {
       const yaw = 18 * DEG, pitch = 33 * DEG;
       return { yaw, pitch, ...fitBox(STREET_BOX, yaw, pitch, aspect, BAND) };
+    }
+    if (name === 'cover' || (name === 'overview' && COVER_IS_DEFAULT)) {
+      // closer: the high street's crowds read as people, with the shops and the first meadow row
+      const yaw = 16 * DEG, pitch = 40 * DEG;
+      return { yaw, pitch, ...fitBox(COVER_BOX, yaw, pitch, aspect, COVER_BAND) };
     }
     if (name === 'floor') {
       const lot = lotById(lotId) || LOTS[0];

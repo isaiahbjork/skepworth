@@ -69,6 +69,9 @@ export function createSeasonPainter({ terrain, trees, others = [] }) {
     }
     ctx.globalAlpha = 1;
 
+    // inside the walls the grass is mown in a honeycomb: the whole village stands on the comb
+    honeycombLawn(p);
+
     // the patchwork of fields beyond the walls
     const CW = 9, CH = 7;
     for (let cx = -9; cx < 9; cx++) {
@@ -135,6 +138,31 @@ export function createSeasonPainter({ terrain, trees, others = [] }) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, PX, PX);
     tex.needsUpdate = true;
+  }
+
+  function honeycombLawn(p) {
+    const a = 0.62 * S, h = Math.sqrt(3) * a;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(px(VILLAGE.x0 + 0.4), pz(VILLAGE.z0 + 0.4), (VILLAGE.x1 - VILLAGE.x0 - 0.8) * S, (VILLAGE.z1 - VILLAGE.z0 - 0.8) * S);
+    ctx.clip();
+    ctx.strokeStyle = shade(p.light, 0.06);
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = Math.max(1, 0.07 * S);
+    ctx.beginPath();
+    const x0 = px(VILLAGE.x0), x1 = px(VILLAGE.x1), z0 = pz(VILLAGE.z0), z1 = pz(VILLAGE.z1);
+    for (let i = 0, cx = x0; cx < x1 + a; i++, cx += 1.5 * a) {
+      for (let cy = z0 + (i % 2 ? h / 2 : 0); cy < z1 + h; cy += h) {
+        for (let k = 0; k < 6; k++) {
+          const ang = (k * Math.PI) / 3;
+          const X = cx + a * Math.cos(ang), Y = cy + a * Math.sin(ang);
+          if (k) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+        }
+        ctx.closePath();
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
   function set(name) {

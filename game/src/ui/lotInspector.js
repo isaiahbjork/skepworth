@@ -50,6 +50,13 @@ function trendMark(delta) {
   return delta > 0 ? '<i class="trend up">▲</i>' : '<i class="trend down">▼</i>';
 }
 
+// the rival apiary's price for the same good, red when they undercut you
+function rivalMark(state, good, ours) {
+  const theirs = state.rival?.prices?.[good];
+  if (theirs == null) return '';
+  return `<span class="rv ${theirs < ours ? 'under' : ''}" title="${esc(state.rival.name)}">${theirs.toFixed(1)}</span>`;
+}
+
 // price against the fair price: over by much and visitors walk away, under and you give coin away
 export function priceRow(state, good) {
   const p = state.prices?.[good];
@@ -64,7 +71,7 @@ export function priceRow(state, good) {
     <button class="step" data-act="price" data-good="${good}" data-d="-1">−</button><b class="prow-price">${num(p)}</b>
     <button class="step" data-act="price" data-good="${good}" data-d="1">+</button>
     <span class="prow-fair ${tone}"><em>${verdict}${Math.abs(d) >= 0.005 ? ' ' + signed(d * 100) + '%' : ''}</em>
-      <span class="prow-mkt">${fairSpark(state.fairHistory?.[good])}fair ${f != null ? num(f) : '?'}${trendMark(state.fairTrend?.[good])}</span></span></div>`;
+      <span class="prow-mkt">${fairSpark(state.fairHistory?.[good])}fair ${f != null ? num(f) : '?'}${trendMark(state.fairTrend?.[good])}${rivalMark(state, good, p)}</span></span></div>`;
 }
 
 // which flowers today's honey came from, and what that blend does to the fair jar price
@@ -116,13 +123,29 @@ function forageBody(state, lot) {
     <div class="istats">${stat('BLOOM', pct(bloom))}${stat('FEEDS', `${b.feeds ?? 0} hives`)}${stat('NECTAR', (b.nectar ?? 0).toFixed(1))}</div>`;
 }
 
+// the sim's exact stock-out forecasts ("Honey jars run out at 16:40") for the goods this shop sells
+function goodOfWarning(w) {
+  if (w.good) return w.good;
+  const t = String(w.text || '').toLowerCase();
+  return GOODS.find((g) => t.includes(g.short.toLowerCase()))?.id;
+}
+
+function stockoutRow(state, goods) {
+  const outs = (state.warnings || []).filter((w) => w.kind === 'stockout').map((w) => ({ w, good: goodOfWarning(w) }))
+    .filter((o) => goods.includes(o.good));
+  if (!outs.length) return '';
+  if (outs.length === 1) return `<div class="istockout">${icon('alarm')}<span>${esc(outs[0].w.text)}</span></div>`;
+  const when = outs.map(({ w, good }) => `<span class="iso-good">${goodIcon(good)}${(String(w.text).match(/\d{1,2}:\d{2}/) || ['soon'])[0]}</span>`).join('');
+  return `<div class="istockout">${icon('alarm')}<span class="iso-k">OUT AT</span>${when}</div>`;
+}
+
 function shopBody(state, lot, def) {
   const b = lot.b;
   const goods = goodsSoldAt(b);
   const making = b.making ? `<div class="imaking">${goodIcon(b.making)}making <b>${esc(GOODS.find((g) => g.id === b.making)?.short || b.making)}</b>${bar(b.busy || 0, 'good')}</div>` : '';
   const aging = lot.b.type === 'meadery' && state.stock?.meadAging ? `<div class="imaking">${icon('cask')}<b>${Math.floor(state.stock.meadAging)}</b> casks ageing in the cellar</div>` : '';
   const mix = goods.includes('jars') ? honeyMixRow(state) : '';
-  const prices = goods.length ? `<div class="isec"><div class="isec-h">YOUR PRICE<span>vs the market</span></div>${goods.map((g) => priceRow(state, g)).join('')}${mix}</div>` : '';
+  const prices = goods.length ? `<div class="isec"><div class="isec-h">YOUR PRICE<span>fair · <b class="rv-h">rival</b></span></div>${stockoutRow(state, goods)}${goods.map((g) => priceRow(state, g)).join('')}${mix}</div>` : '';
   const queue = Array.isArray(b.queue) ? b.queue.length : b.queue ?? 0;
   const counter = def.group === 'shop' || goods.length
     ? `<div class="istats">${stat('QUEUE', queue, queue > 8 ? 'warn' : '')}${stat('SERVED', b.servedToday ?? 0)}${stat('EARNED', coins(b.earnedToday ?? 0), 'good')}</div>`
@@ -215,7 +238,8 @@ export function createLotInspector(actions) {
       Math.round((b.bees || 0) * 100), (b.bloomFactor || 0).toFixed(2), Math.round((b.swarmRisk || 0) * 100), (b.bloom || 0).toFixed(2),
       Array.isArray(b.queue) ? b.queue.length : b.queue, b.servedToday, Math.round(b.earnedToday || 0), b.making, Math.round((b.busy || 0) * 20), crew,
       JSON.stringify(state.prices), JSON.stringify(state.fair), JSON.stringify(state.fairTrend), state.jarPremium,
-      Object.values(state.honeyMix || {}).map((v) => Math.round(v * 100)).join(), state.stock?.meadAging].join('|');
+      Object.values(state.honeyMix || {}).map((v) => Math.round(v * 100)).join(), state.stock?.meadAging,
+      (state.warnings || []).filter((w) => w.kind === 'stockout').map((w) => w.text).join()].join('|');
     if (key !== lastKey) {
       lastKey = key;
       const r = render(state);

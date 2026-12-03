@@ -24,14 +24,22 @@ function spark(days) {
   return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none">${bars}<path d="M0 14H100" class="axis"/></svg>`;
 }
 
+const dayCount = (n) => `${n} ${n === 1 ? 'DAY' : 'DAYS'}`;
+
+// village events as countdown chips: the one running now (days left), then the next (days to go)
+function eventChips(state) {
+  const now = state.event;
+  const next = state.forecast?.nextEvent;
+  const chip = (ev, when, cls) => `<div class="dl-event ${cls}" title="${esc(ev.desc || '')}">${icon('clock')}<b>${esc(ev.name)}</b><em>${when}</em></div>`;
+  return (now ? chip(now, now.daysLeft != null ? `${dayCount(now.daysLeft)} LEFT` : 'NOW', 'now') : '')
+    + (next && next.name !== now?.name ? chip(next, next.inDays <= 0 ? 'TODAY' : `IN ${dayCount(next.inDays)}`, 'next') : '');
+}
+
 function tomorrowRows(f) {
   if (!f) return '';
   const net = f.projectedNet ?? 0;
-  const ev = f.nextEvent;
-  const when = ev ? (ev.inDays <= 0 ? 'TODAY' : `IN ${ev.inDays} ${ev.inDays === 1 ? 'DAY' : 'DAYS'}`) : '';
   return `<div class="dl-ahead"><span>${weatherIcon({ icon: f.icon, id: f.icon })}TOMORROW</span><b class="${net >= 0 ? 'good' : 'bad'}">≈ ${signed(net)}</b></div>
-    <div class="dl-small">${esc(f.weather || '')}${f.visitors != null ? ` · ${coins(f.visitors)} visitors` : ''}</div>
-    ${ev ? `<div class="dl-event" title="${esc(ev.desc || '')}">${icon('clock')}<b>${esc(ev.name)}</b><em>${when}</em></div>` : ''}`;
+    <div class="dl-small">${esc(f.weather || '')}${f.visitors != null ? ` · ${coins(f.visitors)} visitors` : ''}</div>`;
 }
 
 function rivalRows(state) {
@@ -56,10 +64,11 @@ export function createDayLedger(actions) {
     const costs = Math.abs(t.costs ?? state.today?.costs ?? 0);
     const net = t.net ?? income - costs;
     const byLot = Object.entries(t.byLot || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
-    const days = state.ledger?.days || [];
+    const dayList = state.ledger?.days || [];
     const f = state.forecast;
     const r = state.rival;
-    const key = [Math.round(income), Math.round(costs), byLot.map((e) => `${e[0]}:${Math.round(e[1])}`).join(), days.length, days.at(-1)?.net,
+    const key = [Math.round(income), Math.round(costs), byLot.map((e) => `${e[0]}:${Math.round(e[1])}`).join(), dayList.length, dayList.at(-1)?.net,
+      state.event && `${state.event.name}${state.event.daysLeft}`,
       f && `${f.weather}${f.visitors}${Math.round(f.projectedNet || 0)}${f.nextEvent?.name}${f.nextEvent?.inDays}`,
       r && `${r.took}${r.prices?.jars}`, state.prices?.jars].join('|');
     if (key === lastKey) return;
@@ -73,7 +82,7 @@ export function createDayLedger(actions) {
       ${rows || `<div class="dl-row"><span>Takings</span><b class="good">+${coins(income)}</b></div>`}
       <div class="dl-row"><span>Wages &amp; upkeep</span><b class="bad">−${coins(costs)}</b></div>
       <div class="dl-net ${net >= 0 ? 'good' : 'bad'}"><span>NET</span><b>${signed(net)}</b></div>
-      ${spark(days)}${tomorrowRows(f)}${rivalRows(state)}`;
+      ${spark(dayList)}${tomorrowRows(f)}${eventChips(state)}${rivalRows(state)}`;
   }
 
   return { el: root, update };

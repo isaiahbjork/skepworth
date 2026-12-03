@@ -11,6 +11,7 @@ import { createWorldTags } from './worldTags.js';
 import { createAvoidableWarning } from './avoidableWarning.js';
 import { createDayLedger } from './dayLedger.js';
 import { createCoinsFlyToTheTill } from './coinsFlyToTheTill.js';
+import { createRisingCoinNumbers } from './risingCoinNumbers.js';
 import { createTitleScreen } from './titleScreen.js';
 import { createProfitScreen } from './profitScreen.js';
 import { createShopFloorView } from './shopFloorView.js';
@@ -38,6 +39,7 @@ export function createHud(root, actions = {}) {
   const warning = createAvoidableWarning(actions);
   const buildbar = createBuildBar(actions);
   const till = createCoinsFlyToTheTill(fxLayer, strip);
+  const rising = createRisingCoinNumbers(fxLayer);
   const parts = { tags, strip, banner, ledger, inspector, warning, buildbar, fx: { el: fxLayer } };
 
   const screens = {
@@ -80,7 +82,9 @@ export function createHud(root, actions = {}) {
     const visible = PLAY_PARTS[current];
     hud.classList.toggle('has-inspector', current === 'play' && !!state.selected);
     for (const name of visible) if (name !== 'fx') parts[name].update(state, lastWorld);
-    till.update(state, lastWorld, visible.includes('fx'), current === 'floor' ? state.selected : null);
+    const onlyLot = current === 'floor' ? state.selected : null;
+    till.update(state, lastWorld, visible.includes('fx'), onlyLot);
+    rising.update(state, lastWorld, visible.includes('fx'), onlyLot);
     screens[current]?.update(state, lastWorld);
   }
 
