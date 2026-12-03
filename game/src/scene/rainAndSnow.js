@@ -21,9 +21,26 @@ function flakeTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-export function createRainAndSnow(scene, renderer) {
-  // rain: short line segments
-  const rainPos = new Float32Array(RAIN * 6);
+function streakTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 2, 0, 30);
+  g.addColorStop(0, 'rgba(255,255,255,0)');
+  g.addColorStop(1, 'rgba(255,255,255,1)');
+  x.strokeStyle = g;
+  x.lineWidth = 2.2;
+  x.lineCap = 'round';
+  x.beginPath();
+  x.moveTo(19, 2);
+  x.lineTo(14, 30);
+  x.stroke();
+  return new THREE.CanvasTexture(c);
+}
+
+export function createRainAndSnow(scene) {
+  // rain: points drawn as short slanted streaks, so a shower reads even on a small screenshot
+  const rainPos = new Float32Array(RAIN * 3);
   const rainSeed = new Float32Array(RAIN * 3);
   for (let i = 0; i < RAIN; i++) {
     rainSeed[i * 3] = (Math.random() - 0.5) * 2 * BOX.x;
@@ -32,8 +49,11 @@ export function createRainAndSnow(scene, renderer) {
   }
   const rainGeo = new THREE.BufferGeometry();
   rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-  const rainMat = new THREE.LineBasicMaterial({ color: '#e4f0fb', transparent: true, opacity: 0, depthWrite: false });
-  const rain = new THREE.LineSegments(rainGeo, rainMat);
+  const rainMat = new THREE.PointsMaterial({
+    color: '#c9dcee', size: 16 * Math.min(window.devicePixelRatio || 1, 2), sizeAttenuation: false,
+    map: streakTexture(), transparent: true, opacity: 0, depthWrite: false,
+  });
+  const rain = new THREE.Points(rainGeo, rainMat);
   rain.frustumCulled = false;
   rain.visible = false;
   scene.add(rain);
@@ -62,18 +82,16 @@ export function createRainAndSnow(scene, renderer) {
     rain.visible = r > 0.02;
     snow.visible = s > 0.02;
     if (rain.visible) {
-      rainMat.opacity = 0.25 + r * 0.45;
+      rainMat.opacity = 0.45 + r * 0.45;
       const fall = 16 * dt, slant = 0.25 + wind * 0.5;
       const shown = Math.floor(RAIN * Math.min(1, 0.25 + r));
       for (let i = 0; i < RAIN; i++) {
         let y = rainSeed[i * 3 + 1] - fall;
         if (y < 0) y += BOX.y;
         rainSeed[i * 3 + 1] = y;
-        const x = target.x + rainSeed[i * 3] + y * slant, z = target.z + rainSeed[i * 3 + 2];
-        const o = i * 6;
-        const hide = i >= shown ? -100 : 0;
-        rainPos[o] = x; rainPos[o + 1] = y + hide; rainPos[o + 2] = z;
-        rainPos[o + 3] = x + 0.38 * slant; rainPos[o + 4] = y + 0.38 + hide; rainPos[o + 5] = z;
+        rainPos[i * 3] = target.x + rainSeed[i * 3] + y * slant;
+        rainPos[i * 3 + 1] = i >= shown ? -100 : y;
+        rainPos[i * 3 + 2] = target.z + rainSeed[i * 3 + 2];
       }
       rainGeo.attributes.position.needsUpdate = true;
     }

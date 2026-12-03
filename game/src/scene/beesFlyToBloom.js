@@ -8,10 +8,23 @@ import { lotById } from '../data/lots.js';
 import { groundHeight } from '../sim/layout.js';
 
 const MAX_BEES = 700;
-const MAX_DOTS = 420;
-const DOTS_PER_LINK = 14;
+const MAX_DOTS = 640;
+const DOTS_PER_LINK = 18;
 
 const dummy = new THREE.Object3D();
+
+function glowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, 'rgba(255,230,140,0.9)');
+  g.addColorStop(0.4, 'rgba(255,200,60,0.35)');
+  g.addColorStop(1, 'rgba(255,190,40,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(c);
+}
 const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), C = new THREE.Vector3(), Q = new THREE.Vector3();
 
 // point on a quadratic arc a -> b bowed through control c
@@ -26,12 +39,22 @@ export function createBeesFlyToBloom(scene) {
   const bees = new THREE.InstancedMesh(beeGeo, beeMat, MAX_BEES);
   bees.count = 0;
   bees.frustumCulled = false;
-  const dotMat = new THREE.MeshBasicMaterial({ color: '#fff1b0', transparent: true, opacity: 0.75, depthWrite: false });
+  const dotMat = new THREE.MeshBasicMaterial({ color: '#ffcf3a', transparent: true, opacity: 0.9, depthWrite: false });
   const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 5, 4), dotMat, MAX_DOTS);
   dots.count = 0;
   dots.frustumCulled = false;
   dots.renderOrder = 2;
-  scene.add(bees, dots);
+  // a soft additive glow riding on every bee, so streams read as threads of light
+  const glowPos = new Float32Array(MAX_BEES * 3);
+  const glowGeo = new THREE.BufferGeometry();
+  glowGeo.setAttribute('position', new THREE.BufferAttribute(glowPos, 3));
+  const glowMat = new THREE.PointsMaterial({
+    color: '#ffc21a', size: 8 * Math.min(window.devicePixelRatio || 1, 2), sizeAttenuation: false, map: glowTexture(),
+    transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const glow = new THREE.Points(glowGeo, glowMat);
+  glow.frustumCulled = false;
+  scene.add(bees, dots, glow);
 
   // per-link flight geometry, cached by hive/forage pair
   const paths = new Map();
@@ -59,6 +82,8 @@ export function createBeesFlyToBloom(scene) {
     const flying = Math.max(0, Math.min(1.3, w.fly ?? 1)) * (light < 0.5 ? 0 : Math.min(1, (light - 0.5) * 4)) * (1 - Math.min(1, (w.rain || 0) * 2 + (w.snow || 0) * 2));
     let n = 0, dn = 0;
     const links = state.links || [];
+    // a crowded hill shares the bees out, so streams stay threads and never a haze
+    const perLink = Math.max(3, Math.min(11, 120 / Math.max(1, links.length)));
     for (let li = 0; li < links.length; li++) {
       const link = links[li];
       const p = pathFor(link);
@@ -70,13 +95,13 @@ export function createBeesFlyToBloom(scene) {
           arc(p.a, p.out, p.b, s, Q);
           const wave = 0.5 + 0.5 * Math.sin(s * 9 - t * 3 + p.seed);
           dummy.position.copy(Q);
-          dummy.scale.setScalar(0.035 + wave * 0.025);
+          dummy.scale.setScalar(0.05 + wave * 0.03);
           dummy.rotation.set(0, 0, 0);
           dummy.updateMatrix();
           dots.setMatrixAt(dn++, dummy.matrix);
         }
       }
-      const count = Math.round(Math.min(1, link.w) * flying * 14);
+      const count = Math.round(Math.min(1, link.w) * flying * perLink);
       const speed = 0.16 / Math.max(1, p.d / 5);
       for (let k = 0; k < count && n < MAX_BEES; k++) {
         const u = (t * speed + k / count + p.seed) % 1;
@@ -90,21 +115,24 @@ export function createBeesFlyToBloom(scene) {
         const edge = Math.min(1, Math.min(u % 0.5, 0.5 - (u % 0.5)) * 14);
         dummy.position.copy(Q);
         dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(0.085 * edge + 0.02, 0.07 * edge + 0.02, 0.085 * edge + 0.02);
+        dummy.scale.set(0.075 * edge + 0.02, 0.06 * edge + 0.02, 0.075 * edge + 0.02);
         dummy.updateMatrix();
+        glowPos[n * 3] = Q.x; glowPos[n * 3 + 1] = Q.y; glowPos[n * 3 + 2] = Q.z;
         bees.setMatrixAt(n++, dummy.matrix);
       }
     }
+    // only the streaming bees carry a glow; the door dancers stay small
+    const streamed = n;
     // bees dancing at each hive's door
     const hives = extra.hives || [];
     for (const h of hives) {
-      const busy = Math.round((2 + h.bees * 6) * Math.max(0.15, flying));
+      const busy = Math.round((1 + h.bees * 3.5) * Math.max(0.2, flying));
       for (let e = 0; e < h.entrances.length; e++) {
         const base = h.entrances[e];
         for (let k = 0; k < busy && n < MAX_BEES; k++) {
           const a = t * (2.2 + (k % 3) * 0.7) + k * 2.1 + e;
           dummy.position.set(base.x + Math.cos(a) * (0.22 + (k % 2) * 0.12), base.y + 0.15 + Math.sin(a * 1.7) * 0.12 + (k % 3) * 0.08, base.z + 0.15 + Math.sin(a) * 0.18);
-          dummy.scale.setScalar(0.06);
+          dummy.scale.setScalar(0.055);
           dummy.updateMatrix();
           bees.setMatrixAt(n++, dummy.matrix);
         }
@@ -112,9 +140,12 @@ export function createBeesFlyToBloom(scene) {
     }
     bees.count = n;
     dots.count = dn;
+    glowGeo.setDrawRange(0, streamed);
+    glowGeo.attributes.position.needsUpdate = true;
     bees.instanceMatrix.needsUpdate = true;
     dots.instanceMatrix.needsUpdate = true;
-    dotMat.opacity = 0.5 + 0.25 * flying;
+    dotMat.opacity = 0.6 + 0.35 * Math.min(1, flying);
+    glowMat.opacity = 0.6 * Math.min(1, 0.4 + flying);
   }
 
   return { update };

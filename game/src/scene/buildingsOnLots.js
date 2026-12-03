@@ -81,6 +81,7 @@ export function createBuildingsOnLots(scene) {
       if (lot.zone === 'meadow') conformToGround(body, hAt);
       model.add(body);
     }
+    model.userData.lotId = lot.id;
     holder.add(model);
     slot.model = model;
     holder.updateMatrixWorld(true);
@@ -116,7 +117,8 @@ export function createBuildingsOnLots(scene) {
         slot.pop = Math.min(1, slot.pop + dt * 2.6);
         const p = slot.pop;
         const s = p < 1 ? 1 - Math.pow(1 - p, 3) * Math.cos(p * 9) : 1;
-        slot.model.scale.set(s, Math.max(0.01, s), s);
+        const k = Math.max(0.01, s);
+        slot.model.scale.set(k, k, k);
       }
       const busy = lot.b?.busy ?? 0.5;
       for (const sp of slot.extras.spinners || []) sp.rotation.y += dt * (0.6 + busy * 7);
@@ -152,5 +154,13 @@ export function createBuildingsOnLots(scene) {
     return out;
   }
 
-  return { sync, animate, smokers, hives, slots };
+  // built models, for picking a lot by clicking its building
+  const modelList = [];
+  function models() {
+    modelList.length = 0;
+    for (const slot of slots.values()) if (slot.model) modelList.push(slot.model);
+    return modelList;
+  }
+
+  return { sync, animate, smokers, hives, models, slots };
 }

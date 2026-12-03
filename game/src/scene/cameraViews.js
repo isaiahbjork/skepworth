@@ -59,27 +59,29 @@ export function createCameraViews(camera) {
   let viewName = 'overview', viewLot = null;
   let aspect = 1.6;
   let drift = 0;
+  const tune = {};
 
   function goal(name, lotId) {
     if (name === 'street') {
-      const yaw = 30 * DEG, pitch = 33 * DEG;
+      const yaw = 22 * DEG, pitch = 33 * DEG;
       return { yaw, pitch, ...fitBox(STREET_BOX, yaw, pitch, aspect, { top: HUD_TOP, bottom: HUD_BOTTOM, width: 1.0 }) };
     }
     if (name === 'floor') {
       const lot = lotById(lotId) || LOTS[0];
-      const yaw = 28 * DEG, pitch = 27 * DEG;
-      const y = groundHeight(lot.x, lot.z);
-      const box = { x0: lot.x - 2.3, x1: lot.x + 2.3, z0: lot.z - 2.0, z1: lot.z + 2.4, y0: y, y1: y + 2.4 };
-      const fit = fitBox(box, yaw, pitch, aspect, { top: HUD_TOP, bottom: HUD_BOTTOM, width: 0.62 });
-      // leave room on the right for the inspector card
-      fit.target.addScaledVector(right, fit.half * aspect * 0.28);
-      return { yaw, pitch, ...fit };
+      // meadow lots sit behind the street, so look down on them more steeply
+      const yaw = 26 * DEG, pitch = (lot.zone === 'meadow' ? 42 : 35) * DEG;
+      axesFor(yaw, pitch);
+      const half = 3.9;
+      const target = new THREE.Vector3(lot.x, groundHeight(lot.x, lot.z) + 0.8, lot.z + 0.3);
+      // the shop-floor screen has cards down both sides: the lot sits in the gap between them
+      target.addScaledVector(right, -half * aspect * 0.14);
+      return { yaw, pitch, target, half };
     }
     if (name === 'title') {
       const yaw = 24 * DEG, pitch = 21 * DEG;
       return { yaw, pitch, target: new THREE.Vector3(-1.5, 1.6, -1.0), half: 7.2 };
     }
-    const yaw = 32 * DEG, pitch = 36 * DEG;
+    const yaw = (tune.yaw ?? 22) * DEG, pitch = (tune.pitch ?? 37) * DEG;
     return { yaw, pitch, ...fitBox(VILLAGE_BOX, yaw, pitch, aspect, { top: HUD_TOP, bottom: HUD_BOTTOM, width: 0.98 }) };
   }
 
@@ -99,6 +101,8 @@ export function createCameraViews(camera) {
   }
 
   function view(name = 'overview', lotId = null, opts = {}) {
+    if (opts.yaw != null) tune.yaw = opts.yaw;
+    if (opts.pitch != null) tune.pitch = opts.pitch;
     viewName = name;
     viewLot = lotId;
     const g = goal(name, lotId);

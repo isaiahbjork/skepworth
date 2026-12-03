@@ -6,6 +6,7 @@ import { BUILDINGS } from '../data/buildings.js';
 import { KG_PER_JAR } from './hivesMakeAndEatHoney.js';
 import { workFactor } from './staffAndWages.js';
 import { DAY_START, DAY_END } from './clockAndCalendar.js';
+import { recordLoss } from './ledgerAndMonthClose.js';
 
 const HOURS = DAY_END - DAY_START;
 const lv = (lot) => BUILDINGS[lot.b.type].levels[lot.b.level - 1];
@@ -69,6 +70,11 @@ export function worksAtDawn(s) {
     }
   }
   // cakes go stale overnight: half of what is left is given to the pigs
-  s.stock.cakes *= 0.5;
+  const stale = s.stock.cakes * 0.5;
+  s.stock.cakes -= stale;
+  if (stale >= 1) {
+    s.month.staleCakes = (s.month.staleCakes ?? 0) + stale;
+    recordLoss(s, 'stale', `${Math.round(s.month.staleCakes)} honey cakes went stale`, 'baking to the queue, not the shelf', stale * s.fair.cakes);
+  }
   for (const lot of s.lots) if (lot.b && lot.b.group === 'works') lot.b.madeToday = 0;
 }

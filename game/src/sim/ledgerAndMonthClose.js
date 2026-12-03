@@ -51,6 +51,7 @@ export function recordLoss(s, kind, text, fix, cost) {
     have.times += 1;
     if (kind === 'starved' || kind === 'swarm') have.text = `${have.times} ${kind === 'starved' ? 'colonies starved' : 'hives swarmed'}`;
     else if (kind === 'wasps') have.text = 'Wasps robbed unguarded hives';
+    else have.text = text;
   } else {
     s.month.losses.push({ kind, text, fix, cost, times: 1 });
   }

@@ -13,13 +13,15 @@ function goodIdFor(label) {
   return GOODS.find((g) => l.includes(g.short.toLowerCase().replace(/s$/, '')) || l === g.name.toLowerCase())?.id;
 }
 
+// costs may arrive signed either way; the ledger prints sizes and lets the colour carry the sign
 function barRows(lines, tone, withIcons) {
-  const max = Math.max(1, ...lines.map((l) => l.amount));
+  const max = Math.max(1, ...lines.map((l) => Math.abs(l.amount)));
   return lines.map((l) => {
     const gid = withIcons ? goodIdFor(l.label) : null;
+    const a = Math.abs(l.amount);
     return `<div class="lrow">${gid ? goodIcon(gid) : ''}<span class="lrow-name">${esc(l.label)}</span>
-      <span class="lrow-bar"><i class="${tone}" style="width:${((l.amount / max) * 100).toFixed(1)}%"></i></span>
-      <b class="${tone}">${tone === 'bad' ? '−' : '+'}${coins(l.amount)}</b></div>`;
+      <span class="lrow-bar"><i class="${tone}" style="width:${((a / max) * 100).toFixed(1)}%"></i></span>
+      <b class="${tone}">${tone === 'bad' ? '−' : '+'}${coins(a)}</b></div>`;
   }).join('');
 }
 
@@ -34,7 +36,7 @@ function monthChart(months, current) {
     const h = (Math.abs(m.net) / (m.net >= 0 ? up : dn)) * 100;
     const isWorst = m === worst && m.net < 0;
     const isNow = m === current;
-    const flip = i > n * 0.62 ? 'flip' : '';
+    const flip = i >= n - 2 ? 'flip' : i < 2 ? 'flipl' : '';
     const label = isWorst ? `<span class="mc-call ${flip}"><b>${esc(m.monthName.toUpperCase())} Y${m.year}</b>${signed(m.net)}${m.avoidable?.length ? '<em>AVOIDABLE</em>' : ''}</span>` : '';
     return `<div class="mc-col ${isNow ? 'now' : ''} ${m.month === 0 && i ? 'newyear' : ''}">
       <div class="mc-up">${m.net >= 0 ? `<i class="good" style="height:${h.toFixed(1)}%"></i>` : ''}</div>
@@ -49,9 +51,20 @@ function forecast(m) {
   const next = MONTHS[(m.month + 1) % 12];
   const dear = Object.entries(next.price).filter(([, v]) => v >= 1.1).sort((a, b) => b[1] - a[1]).slice(0, 3)
     .map(([g, v]) => `${esc(GOODS.find((x) => x.id === g)?.short || g)} ×${v.toFixed(2).replace(/0$/, '')}`);
-  const blooms = Object.entries(next.bloom).filter(([, v]) => v >= 0.8).map(([f]) => f);
-  const bloomTxt = blooms.length ? `${blooms.join(' & ')} in full bloom` : 'no forage at all';
+  const full = Object.entries(next.bloom).filter(([, v]) => v >= 0.8).map(([f]) => f);
+  const some = Object.entries(next.bloom).filter(([, v]) => v > 0).map(([f]) => f);
+  const bloomTxt = full.length ? `${full.join(' & ')} in full bloom` : some.length ? `first flowers: ${some.join(', ')}` : 'no forage at all';
   return `<b>NEXT: ${esc(next.name.toUpperCase())}</b> ${esc(next.note)} <span>${bloomTxt}${dear.length ? ' · dear: ' + dear.join(', ') : ''} · ${next.visitors} visitors a day</span>`;
+}
+
+// the run's goal: every month's profit compounds into the village's worth
+function goalBox(state) {
+  const g = state.goal;
+  if (!g) return '';
+  const p = Math.max(0, Math.min(1, g.progress || 0));
+  return `<div class="lp-goal"><small>THE RUN'S GOAL</small><b>${esc(g.label)}</b>
+    <span class="bar"><span class="bar-fill warn" style="width:${(p * 100).toFixed(1)}%"></span></span>
+    <span class="lp-goal-n"><b>${Math.round(p * 100)}%</b> · worth ${coins(state.worth || 0)}${g.target ? ' of ' + coins(g.target) : ''}</span></div>`;
 }
 
 export function createProfitScreen(actions) {
@@ -64,7 +77,7 @@ export function createProfitScreen(actions) {
   function update(state) {
     const months = state.ledger?.months || [];
     const m = months.at(-1);
-    const key = `${months.length}|${m?.net}|${m?.lines?.length}`;
+    const key = `${months.length}|${m?.net}|${m?.lines?.length}|${Math.round((state.goal?.progress || 0) * 100)}`;
     if (key === lastKey) return;
     lastKey = key;
     if (!m) {
@@ -73,13 +86,14 @@ export function createProfitScreen(actions) {
       return;
     }
     const lines = m.lines || [];
-    const byGood = lines.filter((l) => l.kind === 'income' && l.by === 'good').sort((a, b) => b.amount - a.amount).slice(0, 6);
-    const byBuilding = lines.filter((l) => l.kind === 'income' && l.by === 'building').sort((a, b) => b.amount - a.amount).slice(0, 5);
+    const big = (a, b) => Math.abs(b.amount) - Math.abs(a.amount);
+    const byGood = lines.filter((l) => l.kind === 'income' && l.by === 'good').sort(big).slice(0, 6);
+    const byBuilding = lines.filter((l) => l.kind === 'income' && l.by === 'building').sort(big).slice(0, 5);
     const costs = lines.filter((l) => l.kind === 'cost')
-      .sort((a, b) => (COST_ORDER.indexOf(a.label) + 99) % 99 - (COST_ORDER.indexOf(b.label) + 99) % 99 || b.amount - a.amount);
+      .sort((a, b) => (COST_ORDER.indexOf(a.label) + 99) % 99 - (COST_ORDER.indexOf(b.label) + 99) % 99 || big(a, b)).slice(0, 6);
     const worst = months.reduce((a, x) => (x.net < a.net ? x : a), months[0]);
     const avoid = m.avoidable?.length ? { month: m, list: m.avoidable } : worst.avoidable?.length ? { month: worst, list: worst.avoidable } : null;
-    const lost = avoid ? avoid.list.reduce((a, x) => a + (x.cost || 0), 0) : 0;
+    const lost = avoid ? avoid.list.reduce((a, x) => a + Math.abs(x.cost || 0), 0) : 0;
     const profit = m.net >= 0;
 
     page.innerHTML = `
@@ -92,12 +106,13 @@ export function createProfitScreen(actions) {
         <section class="lp-col"><h3>INCOME BY GOOD</h3>${barRows(byGood, 'good', true)}
           <h3>INCOME BY BUILDING</h3>${barRows(byBuilding, 'good', false)}</section>
         <section class="lp-col"><h3>COSTS</h3>${barRows(costs, 'bad', false)}
-          <div class="lp-sum"><span>Income</span><b class="good">+${coins(m.income)}</b></div>
+          ${goalBox(state)}
+          <div class="lp-sums"><div class="lp-sum"><span>Income</span><b class="good">+${coins(m.income)}</b></div>
           <div class="lp-sum"><span>Costs</span><b class="bad">−${coins(m.costs)}</b></div>
-          <div class="lp-sum net ${profit ? 'good' : 'bad'}"><span>NET</span><b>${signed(m.net)}</b></div></section>
+          <div class="lp-sum net ${profit ? 'good' : 'bad'}"><span>NET</span><b>${signed(m.net)}</b></div></div></section>
         <section class="lp-col lp-chart"><h3>EVERY MONTH <span>net profit, ${months.length} months</span></h3>${monthChart(months, m)}
           ${avoid ? `<div class="lp-avoid"><div class="lp-avoid-h">${icon('warn')}<b>AVOIDABLE LOSSES</b><span>${esc(avoid.month.monthName)} Y${avoid.month.year}</span><em>−${coins(lost)}</em></div>
-            ${avoid.list.slice(0, 3).map((a) => `<div class="lp-avoid-row"><span>${esc(a.text)}</span><b>${esc(a.fix || '')}</b><em>−${coins(a.cost || 0)}</em></div>`).join('')}</div>` : ''}
+            ${avoid.list.slice(0, 3).map((a) => `<div class="lp-avoid-row"><span>${esc(a.text)}</span><b>${esc(a.fix || '')}</b><em>−${coins(Math.abs(a.cost || 0))}</em></div>`).join('')}</div>` : ''}
         </section>
       </div>
       <div class="lp-foot"><div class="lp-next">${forecast(m)}</div>

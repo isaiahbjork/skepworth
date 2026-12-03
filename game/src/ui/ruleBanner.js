@@ -1,6 +1,7 @@
 // The banner under the top strip: the game's core rule as a headline, and today's numbers as a
 // formula ("HONEY TODAY 42 kg = 9 HIVES x BLOOM 0.86 x FLIGHT 1.10") split into tiles so each
 // number reads on its own. A running village event hangs under it with its days-left countdown.
+// Headline and formula shrink to fit the gap between the ledger and the inspector card.
 
 import { el, esc } from './numberFormat.js';
 import { icon } from './drawnIcons.js';
@@ -10,15 +11,27 @@ function emphasiseNumbers(text) {
   return esc(text).replace(/([+−-]?\d[\d,]*(?:\.\d+)?%?)/g, '<b>$1</b>');
 }
 
-// "A = B x C x D" -> [A] = [B] × [C] × [D]; anything else stays one tile
+const tile = (t, cls = '') => `<span class="ftile ${cls}">${emphasiseNumbers(t)}</span>`;
+
+// "A = B x C x D" -> [A] = [B] × [C] × [D];  "A · B · C" -> [A] [B] [C];  anything else is one tile
 export function formulaTiles(formula) {
   const text = String(formula || '').trim();
   if (!text) return '';
   const sides = text.split(/\s=\s/);
-  if (sides.length !== 2) return `<span class="ftile">${emphasiseNumbers(text)}</span>`;
-  const factors = sides[1].split(/\s[x×*]\s/i);
-  const rhs = factors.map((f) => `<span class="ftile">${emphasiseNumbers(f)}</span>`).join('<span class="fop">×</span>');
-  return `<span class="ftile ftile-result">${emphasiseNumbers(sides[0])}</span><span class="fop">=</span>${rhs}`;
+  if (sides.length === 2) {
+    const rhs = sides[1].split(/\s[x×*]\s/i).map((f) => tile(f)).join('<span class="fop">×</span>');
+    return `${tile(sides[0], 'ftile-result')}<span class="fop">=</span>${rhs}`;
+  }
+  const parts = text.split(/\s·\s/);
+  if (parts.length > 1) return parts.map((p, i) => tile(p, i ? '' : 'ftile-result')).join('<span class="fop dot">·</span>');
+  return tile(text);
+}
+
+// scale an element's font down (never up) until its natural width fits the space it has
+function fitWidth(node, maxWidth) {
+  node.style.removeProperty('--fit');
+  const w = node.scrollWidth;
+  if (w > maxWidth && maxWidth > 0) node.style.setProperty('--fit', Math.max(0.55, (maxWidth / w) * 0.98).toFixed(3));
 }
 
 export function createRuleBanner() {
@@ -29,10 +42,18 @@ export function createRuleBanner() {
   const event = root.querySelector('.rule-event');
   let lastKey = '';
 
+  function fit() {
+    const max = root.clientWidth;
+    fitWidth(head, max);
+    fitWidth(formula, max);
+    fitWidth(event, max);
+  }
+  document.fonts?.ready.then(() => { lastKey = ''; });
+
   function update(state) {
     const r = state.rule || {};
     const ev = state.event;
-    const key = `${r.headline}|${r.formula}|${ev ? ev.id + ev.daysLeft : ''}`;
+    const key = `${r.headline}|${r.formula}|${ev ? ev.id + ev.daysLeft : ''}|${!!state.selected}`;
     if (key === lastKey) return;
     lastKey = key;
     head.textContent = r.headline || '';
@@ -45,6 +66,8 @@ export function createRuleBanner() {
     } else {
       event.classList.add('hidden');
     }
+    fit();
+    if (!root.clientWidth) lastKey = ''; // hidden (another screen is up): fit again once it shows
   }
 
   return { el: root, update };

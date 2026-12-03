@@ -10,6 +10,7 @@ const ROOF = { tallhive: 3.6, markethall: 3.4, chandlery: 3.4, honeyhouse: 3.0, 
   coachstop: 2.4, meadery: 2.0, stall: 2.4, boxhive: 2.2, skep: 1.8, orchard: 2.8, sunflower: 2.4 };
 const TONE_RANK = { bad: 3, warn: 2, info: 1, good: 1 };
 const MAX_BUBBLES = 6;
+const PANELS = '.strip, .dayledger, .inspector, .rule-head, .rule-formula, .rule-event, .avoidable, .buildbar, .floor-panel, .floor-side';
 
 function tagHtml(lot, state, full) {
   const b = lot.b;
@@ -68,8 +69,10 @@ export function createWorldTags(actions) {
     const placingZone = placing ? (placing.group === 'forage' || placing.group === 'hive' ? 'meadow' : placing.group === 'service' ? 'any' : 'street') : null;
     const items = [];
 
+    const floor = state.mode === 'floor';
     for (const lot of state.lots || []) {
       const focus = lot.id === state.selected || lot.id === state.hover;
+      if (floor && lot.id !== state.selected) continue;
       if (lot.b) {
         const t = entry(tags, lot.id, 'wtag');
         const full = focus || (lot.b.tags || []).some((x) => x.tone === 'bad');
@@ -93,7 +96,7 @@ export function createWorldTags(actions) {
 
     let shown = 0;
     for (const v of state.visitors || []) {
-      if (!v.bubble || shown >= MAX_BUBBLES) continue;
+      if (!v.bubble || shown >= (floor ? MAX_BUBBLES + 4 : MAX_BUBBLES)) continue;
       shown++;
       const t = entry(bubbles, v.id, 'wbubble');
       setContent(t, `${v.bubble.text}|${v.bubble.tone}`, esc(v.bubble.text), `wbubble ${v.bubble.tone || 'info'}`);
@@ -102,15 +105,20 @@ export function createWorldTags(actions) {
 
     // most important first; anything that collides with an already placed label is hidden
     items.sort((a, b) => b.pri - a.pri);
-    const placed = [];
+    // HUD cards count as already placed, so no label peeks out half-covered from under a panel
     const W = root.clientWidth || window.innerWidth;
+    const origin = root.getBoundingClientRect();
+    const panels = [...(root.parentElement?.querySelectorAll(PANELS) || [])].map((n) => n.getBoundingClientRect())
+      .filter((r) => r.width > 0).map((r) => ({ x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height }));
+    const placed = [];
+    const hits = (r, list) => list.some((q) => r.x < q.x + q.w + 3 && q.x < r.x + r.w + 3 && r.y < q.y + q.h + 2 && q.y < r.y + r.h + 2);
     for (const it of items) {
       if (!it.t.w) { it.t.w = it.t.el.offsetWidth; it.t.h = it.t.el.offsetHeight; }
       const p = world.project(it.lot.x, groundHeight(it.lot.x, it.lot.z) + it.y, it.lot.z);
       const r = { x: p.x - it.t.w / 2, y: p.y - it.t.h, w: it.t.w, h: it.t.h };
       const off = !p.visible || r.x < 0 || r.x + r.w > W || r.y < 0;
-      const hit = placed.some((q) => r.x < q.x + q.w + 3 && q.x < r.x + r.w + 3 && r.y < q.y + q.h + 2 && q.y < r.y + r.h + 2);
-      const show = !off && (!hit || it.pri >= 90);
+      // the selected / hovered lot may overlap other labels, but nothing hides under a panel
+      const show = !off && !hits(r, panels) && (it.pri >= 90 || !hits(r, placed));
       if (show) placed.push(r);
       it.t.el.style.transform = `translate(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px)`;
       it.t.el.style.visibility = show ? 'visible' : 'hidden';

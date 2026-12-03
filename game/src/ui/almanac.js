@@ -10,13 +10,16 @@ import { icon, goodIcon } from './drawnIcons.js';
 import { coins, el, esc } from './numberFormat.js';
 
 const FLOWERS = ['orchard', 'clover', 'wildflower', 'lavender', 'sunflower', 'heather'];
+// calendar ink for flowers whose catalog colour is too pale to read as a heat cell
+const CAL_COLOR = { clover: '#d9739f', orchard: '#e0709c' };
 
 function buildingCard(t) {
   const b = BUILDINGS[t];
   const levels = b.levels.map((lv, i) => `<li><i>${i + 1}</i><span>${esc(lv.name)}</span>${i ? `<b>${coins(lv.cost)}</b>` : ''}</li>`).join('');
   return `<div class="acard acard-${b.group}">${buildingIcon(t, 'bico acard-ico')}
     <b class="acard-name">${esc(b.name)}</b>
-    <span class="acard-cost">${icon('coin', 'ico')}<b>${coins(b.cost)}</b><small>upkeep ${b.upkeep}/day</small></span>
+    <span class="acard-cost">${icon('coin', 'ico')}<b>${coins(b.cost)}</b><small>+${b.upkeep}/day</small></span>
+    <p class="acard-desc">${esc(b.desc)}</p>
     <ol>${levels}</ol></div>`;
 }
 
@@ -25,12 +28,12 @@ function bloomCalendar() {
   const rows = FLOWERS.map((f) => {
     const cells = MONTHS.map((m) => {
       const v = m.bloom[f] || 0;
-      return `<span class="cal-c" style="--v:${v.toFixed(2)};--c:${BUILDINGS[f].color}" title="${esc(m.name)} ${Math.round(v * 100)}%"></span>`;
+      return `<span class="cal-c" style="--v:${v.toFixed(2)};--c:${CAL_COLOR[f] || BUILDINGS[f].color}" title="${esc(m.name)} ${Math.round(v * 100)}%"></span>`;
     }).join('');
     return `<div class="cal-row">${buildingIcon(f, 'bico cal-ico')}<span class="cal-name">${esc(BUILDINGS[f].name.split(' ')[0])}</span>${cells}</div>`;
   }).join('');
   return `<div class="cal"><div class="cal-row cal-head"><span class="cal-ico"></span><span class="cal-name"></span>${head}</div>${rows}
-    <div class="cal-row cal-winter"><span class="cal-ico"></span><span class="cal-name"></span>${MONTHS.map((m) => `<span class="cal-s cal-${m.season}"></span>`).join('')}</div></div>`;
+    <div class="cal-row cal-seasons"><span class="cal-ico"></span><span class="cal-name"></span>${MONTHS.map((m) => `<span class="cal-s cal-${m.season}"></span>`).join('')}</div></div>`;
 }
 
 function visitorRows() {

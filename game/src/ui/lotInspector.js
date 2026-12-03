@@ -100,8 +100,9 @@ function shopBody(state, lot, def) {
   const making = b.making ? `<div class="imaking">${goodIcon(b.making)}making <b>${esc(GOODS.find((g) => g.id === b.making)?.short || b.making)}</b>${bar(b.busy || 0, 'good')}</div>` : '';
   const aging = lot.b.type === 'meadery' && state.stock?.meadAging ? `<div class="imaking">${icon('cask')}<b>${Math.floor(state.stock.meadAging)}</b> casks ageing in the cellar</div>` : '';
   const prices = goods.length ? `<div class="isec"><div class="isec-h">YOUR PRICE<span>vs the fair price</span></div>${goods.map((g) => priceRow(state, g)).join('')}</div>` : '';
+  const queue = Array.isArray(b.queue) ? b.queue.length : b.queue ?? 0;
   const counter = def.group === 'shop' || goods.length
-    ? `<div class="istats">${stat('QUEUE', b.queue ?? 0, (b.queue || 0) > 8 ? 'warn' : '')}${stat('SERVED', b.servedToday ?? 0)}${stat('EARNED', coins(b.earnedToday ?? 0), 'good')}</div>`
+    ? `<div class="istats">${stat('QUEUE', queue, queue > 8 ? 'warn' : '')}${stat('SERVED', b.servedToday ?? 0)}${stat('EARNED', coins(b.earnedToday ?? 0), 'good')}</div>`
     : '';
   return making + aging + prices + counter;
 }
@@ -188,7 +189,7 @@ export function createLotInspector(actions) {
     const crew = (state.staff || []).filter((s) => s.lot === lot.id).map((s) => s.id + s.skill).join();
     const key = [lot.id, lot.owned, b.type, b.level, b.alive, Math.round(b.stores || 0), Math.round(b.need || 0), b.leave,
       Math.round((b.bees || 0) * 100), (b.bloomFactor || 0).toFixed(2), Math.round((b.swarmRisk || 0) * 100), (b.bloom || 0).toFixed(2),
-      b.queue, b.servedToday, Math.round(b.earnedToday || 0), b.making, Math.round((b.busy || 0) * 20), crew,
+      Array.isArray(b.queue) ? b.queue.length : b.queue, b.servedToday, Math.round(b.earnedToday || 0), b.making, Math.round((b.busy || 0) * 20), crew,
       JSON.stringify(state.prices), JSON.stringify(state.fair), state.stock?.meadAging].join('|');
     if (key !== lastKey) {
       lastKey = key;

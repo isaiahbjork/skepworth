@@ -16,6 +16,8 @@ import { createBeesFlyToBloom } from './beesFlyToBloom.js';
 import { createCoinsPopAboveTills } from './coinsPopAboveTills.js';
 import { createChimneySmoke } from './chimneySmoke.js';
 import { createRainAndSnow } from './rainAndSnow.js';
+import { createWildGrassAndFlowers } from './wildGrassAndFlowers.js';
+import { createLandmarksOnTheHills } from './landmarksOnTheHills.js';
 
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -31,18 +33,21 @@ export function createWorld(canvas) {
   const land = createHillsideAndLane(scene);
   const walls = createVillageWallsAndGate(scene);
   const trees = createEdgeTrees(scene);
-  const seasons = createSeasonPainter({ terrain: land.terrain, trees, hedges: walls.hedges });
-  seasons.set('summer', true);
+  const landmarks = createLandmarksOnTheHills(scene);
+  const wildGrass = createWildGrassAndFlowers(scene);
+  const seasons = createSeasonPainter({ terrain: land.terrain, trees, others: [walls, landmarks] });
+  seasons.set('summer');
   const pads = createLotPadsAndDeeds(scene);
   const buildings = createBuildingsOnLots(scene);
   const visitors = createVisitorsWalkTheLane(scene);
   const bees = createBeesFlyToBloom(scene);
   const coins = createCoinsPopAboveTills(scene);
   const smoke = createChimneySmoke(scene);
-  const weather = createRainAndSnow(scene, renderer);
+  const weather = createRainAndSnow(scene);
   const hiveList = [];
 
   const raycaster = new THREE.Raycaster();
+  const pickList = [];
   const ndc = new THREE.Vector2();
   const projected = new THREE.Vector3();
   let elapsed = 0;
@@ -64,7 +69,8 @@ export function createWorld(canvas) {
     const dusk = sky.update(state.time?.light ?? 1, state.weather || {});
     walls.update(dusk);
     seasons.set(state.time?.season || 'summer');
-    seasons.update(dt);
+    landmarks.update(dt, state.weather?.wind ?? 0.3);
+    wildGrass.sync(state);
     pads.sync(state);
     pads.animate(elapsed);
     buildings.sync(state);
@@ -87,8 +93,15 @@ export function createWorld(canvas) {
     const r = canvas.getBoundingClientRect();
     ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    const hit = raycaster.intersectObjects(pads.pickables, false)[0];
-    return hit ? hit.object.userData.lotId : null;
+    pickList.length = 0;
+    pickList.push(...pads.pickables, ...buildings.models());
+    const hits = raycaster.intersectObjects(pickList, true);
+    for (const h of hits) {
+      let o = h.object;
+      while (o && !o.userData.lotId) o = o.parent;
+      if (o) return o.userData.lotId;
+    }
+    return null;
   }
 
   function project(x, y, z) {

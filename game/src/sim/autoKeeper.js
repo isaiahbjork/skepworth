@@ -18,7 +18,7 @@ export const PLAN = [
   ['S5', 'chandlery'], ['M11', 'wasptrap'], ['M12', 'wildflower'], ['S8', 'coachstop'], ['S10', 'meadery'], ['M6', 'boxhive'],
   ['M7', 'heather'], ['S4', 'markethall'], ['M13', 'skep'], ['M14', 'lavender'], ['S6', 'stall'], ['M15', 'heather'],
   ['M16', 'tallhive'], ['S12', 'tearoom'], ['M17', 'wildflower'], ['S11', 'wasptrap'], ['M18', 'boxhive'], ['M19', 'sunflower'],
-  ['S7', 'stall'], ['M20', 'clover'],
+  ['S7', 'stall'], ['S13', 'honeyhouse'], ['M20', 'clover'],
 ];
 
 export function stewardDawn(s, opts = {}) {

@@ -4,6 +4,7 @@
 
 import { MONTHS, BASE_PRICE } from '../data/months.js';
 import { BUILDINGS } from '../data/buildings.js';
+import { WEATHERS } from '../data/weathers.js';
 
 export function refreshFairPrices(s) {
   const m = MONTHS[s.time.month];
@@ -14,6 +15,28 @@ export function refreshFairPrices(s) {
   }
   // the jars on the shelf carry their flowers: heather honey fetches more than sunflower
   s.fair.jars = round1(s.fair.jars * (s.jarPremium ?? 1));
+  // the market's memory: twelve days of fair prices per good, for the trend arrows
+  s.fairHistory = s.fairHistory ?? {};
+  s.fairTrend = {};
+  for (const good of Object.keys(BASE_PRICE)) {
+    const h = (s.fairHistory[good] = [...(s.fairHistory[good] ?? []), s.fair[good]].slice(-12));
+    s.fairTrend[good] = h.length > 1 ? round1(h[h.length - 1] - h[h.length - 2]) : 0;
+  }
+}
+
+// tomorrow, as the almanac sees it: the weather, the visitors it will bring and a projected net
+export function forecastTomorrow(s, nextEvent) {
+  const days = s.ledger.days.slice(-3);
+  const avgNet = days.length ? days.reduce((a, d) => a + d.net, 0) / days.length : 0;
+  const w = WEATHERS[s.tomorrow.id];
+  const factor = w.visit / Math.max(0.3, s.weather.visit);
+  s.forecast = {
+    weather: s.tomorrow.name, icon: s.tomorrow.icon,
+    visitors: Math.round((s.dayVisitors ?? 0) * factor),
+    projectedNet: Math.round(avgNet * (0.5 + 0.5 * factor)),
+    fly: w.fly, nextEvent,
+  };
+  return s.forecast;
 }
 
 // visitors expected today, before the hourly arrival curve spreads them out

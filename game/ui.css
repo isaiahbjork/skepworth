@@ -70,19 +70,21 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.85rem; line-heigh
 .spd.on { background: var(--gold-2); border-color: var(--ink); box-shadow: inset 0 -0.15rem 0 rgba(59, 36, 20, 0.25); }
 
 /* ---------- rule banner: the core rule and today's formula ---------- */
-.rule-banner { position: absolute; top: 4.7rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column;
-  align-items: center; gap: 0.25rem; max-width: 46rem; pointer-events: none; }
-.rule-head { font-family: var(--serif); font-weight: 900; font-size: 1.9rem; line-height: 1; color: #fff8e6; letter-spacing: 0.01em;
+/* centred in the gap between the day ledger (left) and the inspector card (right, when a lot is selected) */
+.rule-banner { position: absolute; top: 4.7rem; left: 14.8rem; right: 14.8rem; display: flex; flex-direction: column;
+  align-items: center; gap: 0.25rem; pointer-events: none; }
+.hud.has-inspector .rule-banner { right: 19.6rem; }
+.rule-head { font-family: var(--serif); font-weight: 900; font-size: calc(1.9rem * var(--fit, 1)); line-height: 1; color: #fff8e6; letter-spacing: 0.01em;
   text-transform: uppercase; white-space: nowrap; padding: 0.35rem 1.4rem 0.4rem; border-radius: 0.7rem; background: linear-gradient(#5a3520, #3b2414);
   box-shadow: var(--shadow); border: 0.12rem solid #8a5a2a; }
 .rule-formula { display: flex; align-items: center; gap: 0.25rem; flex-wrap: nowrap; }
-.ftile { font-size: 1.15rem; font-weight: 700; padding: 0.22rem 0.55rem; border-radius: 0.5rem; background: var(--paper); border: 0.12rem solid var(--edge);
+.ftile { font-size: calc(1.15rem * var(--fit, 1)); font-weight: 700; padding: 0.22rem calc(0.55rem * var(--fit, 1)); border-radius: 0.5rem; background: var(--paper); border: 0.12rem solid var(--edge);
   box-shadow: 0 0.12rem 0.4rem rgba(59, 36, 20, 0.25); white-space: nowrap; text-transform: uppercase; }
-.ftile b { font-family: var(--serif); font-weight: 800; font-size: 1.35rem; color: #a8650a; }
+.ftile b { font-family: var(--serif); font-weight: 800; font-size: calc(1.35rem * var(--fit, 1)); color: #a8650a; }
 .ftile-result { background: var(--gold-2); border-color: var(--ink); }
 .ftile-result b { color: var(--ink); }
-.fop { font-family: var(--serif); font-weight: 900; font-size: 1.6rem; color: #fff; text-shadow: 0 0.1rem 0.3rem rgba(59, 36, 20, 0.7); }
-.rule-event { display: flex; align-items: center; gap: 0.35rem; font-size: 1.05rem; padding: 0.2rem 0.6rem 0.2rem 0.3rem; border-radius: 0.5rem;
+.fop { font-family: var(--serif); font-weight: 900; font-size: calc(1.6rem * var(--fit, 1)); color: #fff; text-shadow: 0 0.1rem 0.3rem rgba(59, 36, 20, 0.7); }
+.rule-event { display: flex; align-items: center; gap: 0.35rem; font-size: calc(1.05rem * var(--fit, 1)); padding: 0.2rem 0.6rem 0.2rem 0.3rem; border-radius: 0.5rem;
   background: #fff1d0; border: 0.12rem solid var(--gold); box-shadow: 0 0.12rem 0.4rem rgba(59, 36, 20, 0.22); white-space: nowrap; }
 .rule-event .ico { width: 1.4rem; height: 1.4rem; }
 .rule-event span { color: var(--ink-2); }
@@ -165,10 +167,11 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.85rem; line-heigh
 .ibtn-row .ibtn { flex: 1; }
 .ibtn kbd { font-size: 0.75rem; padding: 0.06rem 0.22rem; min-width: 0; }
 .ibtn.gold { flex: 1; background: linear-gradient(#ffd76a, var(--gold-2)); justify-content: space-between; box-shadow: inset 0 -0.18rem 0 rgba(59, 36, 20, 0.22); }
-.ibtn.ghost { background: none; border-color: var(--edge); color: var(--ink-2); font-size: 0.95rem !important; padding: 0.3rem 0.45rem; }
+.ibtn.ghost { flex: none; background: none; border-color: var(--edge); color: var(--ink-2); font-size: 0.9rem !important; padding: 0.3rem 0.4rem; }
 .ibtn.poor { filter: grayscale(0.85); opacity: 0.6; }
-.up-txt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; text-align: left; flex: 1; min-width: 0; }
-.up-txt small { font-size: 0.85rem; letter-spacing: 0.05em; color: var(--ink-2); }
+.up-txt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; text-align: left; flex: 1; min-width: 0; white-space: nowrap; }
+.up-txt small { font-size: 0.85rem; letter-spacing: 0.04em; color: var(--ink-2); }
+.up-txt, .up-txt small { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .mny { display: inline-flex; align-items: center; gap: 0.15rem; font-family: var(--serif); font-weight: 900; font-size: 1.35rem; }
 .mny .ico { width: 1.4rem; height: 1.4rem; }
 .iactions { display: flex; gap: 0.35rem; align-items: stretch; margin-top: 0.15rem; }
@@ -249,3 +252,14 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.85rem; line-heigh
 .fly-float { position: absolute; left: 0; top: 0; font-family: var(--serif); font-weight: 900; font-size: 1.6rem; white-space: nowrap;
   -webkit-text-stroke: 0.35rem #fffaf0; paint-order: stroke fill; }
 .fly-float.good { color: var(--good); } .fly-float.bad { color: var(--bad); } .fly-float.warn { color: var(--warn); } .fly-float.info { color: var(--info); }
+
+/* ---------- compact HUD (body.hud-compact, ?hud=compact): less chrome over the diorama ---------- */
+.hud-compact .keyhints { display: none; }
+.hud-compact .buildbar { height: 7.3rem; padding-bottom: 0.25rem; }
+.hud-compact .avoidable { bottom: 9.7rem; }
+.hud-compact .inspector { max-height: calc(100% - 4.8rem - 9.5rem); }
+.hud-compact .dayledger { width: 11.6rem; padding: 0.4rem 0.6rem 0.3rem; }
+.hud-compact .dl-row { display: none; }
+.hud-compact .dl-net { border-top: 0; margin-top: 0; padding-top: 0; }
+.hud-compact .rule-banner { left: 12.8rem; right: 12.8rem; }
+.hud-compact .hud.has-inspector .rule-banner { right: 19.6rem; }

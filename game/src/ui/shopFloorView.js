@@ -15,7 +15,9 @@ const short = (g) => GOODS.find((x) => x.id === g)?.short || g;
 
 function customersAt(state, lot) {
   const all = state.visitors || [];
-  const here = all.filter((v) => v.lot === lot.id);
+  // at the counter first, then the queue, then anyone with something to say
+  const rank = (v) => (v.state === 'buy' ? 0 : v.state === 'queue' ? 1 : v.saw ? 2 : 3);
+  const here = all.filter((v) => (v.lot ?? v.target) === lot.id && !v.gone).sort((a, b) => rank(a) - rank(b));
   if (here.length) return here;
   return all.map((v) => ({ v, d: Math.hypot(v.x - lot.x, v.z - lot.z) })).filter((e) => e.d < 4.5)
     .sort((a, b) => a.d - b.d).map((e) => e.v);
@@ -24,13 +26,13 @@ function customersAt(state, lot) {
 function customerRow(state, v) {
   const kind = VISITOR_KINDS[v.kind]?.name || v.kind;
   const price = state.prices?.[v.wants];
-  const dear = price != null && v.pay != null && v.pay < price;
+  const dear = price != null && !!v.pay && v.pay < price;
   const said = v.saw || (dear ? 'Too dear!' : '');
   const tone = /dear|long|no |sold out/i.test(said) ? 'bad' : said ? 'good' : '';
   return `<div class="crow">${moodFace(v.mood ?? 0, 'ico crow-mood')}
     <span class="crow-who"><b>${esc(v.name || 'Visitor')}</b><small style="color:${esc(v.color || '')}">${esc(kind)}</small></span>
     <span class="crow-want">${v.wants ? goodIcon(v.wants) : ''}${esc(short(v.wants || ''))}</span>
-    <span class="crow-pay ${dear ? 'bad' : ''}"><small>will pay</small>${v.pay != null ? Number(v.pay).toFixed(1) : '—'}</span>
+    <span class="crow-pay ${dear ? 'bad' : ''}"><small>will pay</small>${v.pay ? Number(v.pay).toFixed(1) : '—'}</span>
     <span class="crow-said ${tone}">${esc(said)}</span></div>`;
 }
 
@@ -73,17 +75,18 @@ export function createShopFloorView(actions) {
     const crew = (state.staff || []).filter((s) => s.lot === lot.id);
     const away = state.today?.turnedAway || {};
     const b = lot.b;
-    const key = [lot.id, b.level, b.queue, b.servedToday, Math.round(b.earnedToday || 0), JSON.stringify(state.prices),
+    const queue = Array.isArray(b.queue) ? b.queue.length : b.queue ?? 0;
+    const key = [lot.id, b.level, queue, b.servedToday, Math.round(b.earnedToday || 0), JSON.stringify(state.prices),
       crowd.slice(0, MAX_CUSTOMERS).map((v) => `${v.id}${v.saw}${Math.round((v.mood || 0) * 4)}`).join(), crew.map((s) => s.id + s.skill).join(),
       away.price, away.queue].join('|');
     if (key === lastKey) return;
     lastKey = key;
     const role = def.role ? ROLES[def.role] : null;
     panel.innerHTML = `
-      <div class="fp-head">${buildingIcon(b.type, 'bico fp-ico')}<div class="fp-title"><small>ON THE FLOOR · LOT ${esc(lot.id)}</small><b>${esc(b.name || def.name)}</b></div>
+      <div class="fp-head">${buildingIcon(b.type, 'bico fp-ico')}<div class="fp-title"><small>ON THE FLOOR</small><b>${esc(b.name || def.name)}</b></div>
         <button class="ibtn small" data-act="back"><kbd>ESC</kbd>Village</button></div>
       <div class="istats">
-        <span class="istat ${(b.queue || 0) > 8 ? 'warn' : ''}"><small>QUEUE</small><b>${b.queue ?? 0}</b></span>
+        <span class="istat ${queue > 8 ? 'warn' : ''}"><small>QUEUE</small><b>${queue}</b></span>
         <span class="istat"><small>SERVED</small><b>${b.servedToday ?? 0}</b></span>
         <span class="istat good"><small>EARNED</small><b>${coins(b.earnedToday ?? 0)}</b></span>
         <span class="istat bad"><small>WALKED OUT</small><b>${(away.price || 0) + (away.queue || 0)}</b></span>

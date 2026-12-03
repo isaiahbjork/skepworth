@@ -35,6 +35,10 @@ export function refreshTags(s) {
     } else if (b.type === 'coachstop') {
       tags.push({ text: `+${Math.round(BUILDINGS.coachstop.levels[b.level - 1].visitors * 100)}% visitors`, tone: 'good' });
     }
-    b.tags = tags.slice(0, 2);
+    // one status per building keeps the hill readable; a second only for a real problem
+    b.tags = tags.slice(0, 1);
+    const alarm = tags.slice(1).find((t) => t.tone === 'bad' && t.text !== 'Too dear!');
+    if (alarm) b.tags.push(alarm);
+    b.tagPriority = tags.some((t) => t.tone === 'bad') ? 3 : b.group === 'shop' || b.group === 'hive' ? 2 : 1;
   }
 }

@@ -52,10 +52,10 @@ export function createSunlightAndSky(scene) {
   sun.target.position.set(0, 0, -2);
 
   const daySun = new THREE.Color('#fff0d4');
-  const duskSun = new THREE.Color('#ffb36b');
+  const duskSun = new THREE.Color('#ffa65c');
   const greySun = new THREE.Color('#f2f2f0');
   const dayHemi = new THREE.Color('#dff1ff');
-  const duskHemi = new THREE.Color('#c9b8e8');
+  const duskHemi = new THREE.Color('#d9c2f0');
   const fogDay = new THREE.Color('#e7f2ef');
   const fogDusk = new THREE.Color('#f2d2b8');
 
@@ -70,9 +70,9 @@ export function createSunlightAndSky(scene) {
     const az = THREE.MathUtils.lerp(-0.62, -0.95, dusk);
     sun.position.set(Math.sin(az) * 40, Math.sin(elev) * 50, Math.cos(az) * 40 - 2);
     sun.color.copy(daySun).lerp(duskSun, dusk * 0.85).lerp(greySun, grey * 0.6);
-    sun.intensity = THREE.MathUtils.lerp(3.1, 2.0, dusk) * (1 - grey * 0.45);
-    hemi.color.copy(dayHemi).lerp(duskHemi, dusk * 0.7);
-    hemi.intensity = THREE.MathUtils.lerp(1.55, 1.2, dusk) * (1 + grey * 0.25);
+    sun.intensity = THREE.MathUtils.lerp(3.1, 2.5, dusk) * (1 - grey * 0.6);
+    hemi.color.copy(dayHemi).lerp(duskHemi, dusk * 0.7).lerp(greySun, grey * 0.5);
+    hemi.intensity = THREE.MathUtils.lerp(1.55, 1.45, dusk) * (1 + grey * 0.45);
     scene.fog.color.copy(fogDay).lerp(fogDusk, dusk * 0.8);
     setDuskGlow(dusk);
 
@@ -85,11 +85,5 @@ export function createSunlightAndSky(scene) {
     return dusk;
   }
 
-  // keep the shadow box centred on what the camera is looking at
-  function follow(target) {
-    sun.target.position.set(target.x, 0, target.z);
-    sun.position.add(sun.target.position);
-  }
-
-  return { update, follow, sun, hemi };
+  return { update, sun, hemi };
 }

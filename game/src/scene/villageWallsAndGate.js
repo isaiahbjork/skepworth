@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { LANE_Z } from '../sim/layout.js';
 import { Kit } from './toyKit.js';
 import { terrainHeight } from './hillsideAndLane.js';
+import { bunting } from './shopBuildings.js';
 
 const STONES = ['#d9cfbb', '#cbbfa6', '#e6dcc7', '#bfb299', '#d3c6ab'];
 
@@ -95,17 +96,41 @@ export function createVillageWallsAndGate(scene) {
     kit.pyramid('#3e5a4c', 0.3, 0.16, 0.3, x, 1.74, z);
     lamps.push(new THREE.Vector3(x, 1.61, z));
   });
+  // bunting zig-zags across the high street from lamp to lamp
+  for (let i = 0; i < lamps.length - 1; i++) {
+    const a = lamps[i], b = lamps[i + 1];
+    bunting(kit, a.x + 0.12, a.z, b.x - 0.12, b.z, 1.74, 0.32, 16, 1.5);
+  }
+  // tubs of flowers at the foot of each lamp
+  gaps.forEach((x, i) => {
+    const z = LANE_Z + (i % 2 ? 1.5 : -1.5) + (i % 2 ? 0.0 : 0.0);
+    kit.cyl('#a8703f', 0.2, 0.16, 0.24, x + 0.32, 0, z, { seg: 10 });
+    kit.ball(['#f39ab4', '#f7d14a', '#e8433a', '#c9a6ef'][i % 4], 0.2, x + 0.32, 0.32, z, { sy: 0.75, seg: 8, rings: 6 });
+  });
 
-  // hedgerow along the south edge of the street
-  const hedge = new Kit({ seed: 5 });
-  for (let x = -15.6; x <= 15.2; x += 0.55) {
-    const y = terrainHeight(x, 9.4);
-    hedge.ball(['#5aa646', '#4f9a3f', '#64b04c'][Math.floor((x * 3.1 + 30) % 3)], 0.42, x, y + 0.32, 9.45, { sx: 1.1, sy: 0.9, seg: 8, rings: 6, vary: 0.05 });
+  // hedgerow along the south edge of the street, in a coat for each season
+  const hedgeLooks = {
+    green: { leaf: ['#5fae4a', '#55a443', '#68b552'], bloom: ['#f6b6c8', '#fff6f0', '#f6b6c8'] },
+    autumn: { leaf: ['#a9a345', '#b59a3e', '#9aa043'], bloom: ['#d6453a', '#c9302c', '#e0602f'] },
+    winter: { leaf: ['#4f8a5a', '#4a8455', '#57925f'], bloom: ['#fbfdff', '#fbfdff', '#fbfdff'] },
+  };
+  const hedgeSets = {};
+  for (const [name, look] of Object.entries(hedgeLooks)) {
+    const hedge = new Kit({ seed: 5 });
+    for (let x = -15.5; x <= 15.2; x += 0.62) {
+      const y = terrainHeight(x, 9.4);
+      const k = Math.floor(((x * 3.1) % 3 + 3) % 3);
+      hedge.ball(look.leaf[k], 0.5, x, y + 0.3, 9.5, { sx: 1.25, sy: 0.85, sz: 0.95, seg: 9, rings: 6, vary: 0.05 });
+      if (name === 'winter') hedge.ball('#fbfdff', 0.46, x, y + 0.52, 9.5, { sx: 1.25, sy: 0.45, sz: 0.9, seg: 9, rings: 5, vary: 0 });
+      else hedge.ball(look.bloom[k], 0.07, x + 0.2, y + 0.68, 9.3, { seg: 5, rings: 4, vary: 0 });
+    }
+    hedgeSets[name] = hedge.build(true);
+    hedgeSets[name].visible = name === 'green';
+    scene.add(hedgeSets[name]);
   }
 
   const walls = kit.build(true);
-  const hedges = hedge.build(true);
-  scene.add(walls, hedges);
+  scene.add(walls);
 
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.42), new THREE.MeshLambertMaterial({ map: gateSign() }));
   sign.position.set(W + 0.04, 3.22, LANE_Z);
@@ -130,5 +155,10 @@ export function createVillageWallsAndGate(scene) {
     for (const h of halos) h.visible = haloMat.opacity > 0.01;
   }
 
-  return { update, hedges };
+  function setSeason(season) {
+    const pick = season === 'winter' ? 'winter' : season === 'autumn' ? 'autumn' : 'green';
+    for (const [name, g] of Object.entries(hedgeSets)) g.visible = name === pick;
+  }
+
+  return { update, setSeason };
 }

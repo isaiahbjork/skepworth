@@ -54,10 +54,10 @@ export function createHud(root, actions = {}) {
   let current = null;
   let lastState = null;
   let lastWorld = null;
+  let lastMode;
 
   function show(screen) {
     if (!SCREENS.includes(screen) || screen === current) return;
-    const prev = current;
     current = screen;
     hud.dataset.screen = screen;
     const visible = PLAY_PARTS[screen];
@@ -66,23 +66,21 @@ export function createHud(root, actions = {}) {
       s.el.classList.toggle('off', name !== screen);
       if (name === screen) s.open?.(lastState, lastWorld);
     }
-    // the camera follows the screen: a pretty angle for the title, a close look for the shop floor
-    if (lastWorld?.view) {
-      if (screen === 'title') lastWorld.view('title');
-      else if (screen === 'floor') lastWorld.view('floor', lastState?.selected);
-      else if (screen === 'play' && (prev === 'title' || prev === 'floor')) lastWorld.view('overview');
-    }
   }
 
   function update(state, world) {
     if (!state) return;
     lastState = state;
     lastWorld = world || lastWorld;
-    if (state.mode && state.mode !== current) show(state.mode);
-    if (!current) show('play');
+    // follow state.mode when it changes (the sim opens the ledger at month end); an explicit
+    // show() from main.js wins until the mode changes again. The camera is main.js's to move.
+    if (lastMode === undefined) lastMode = state.mode;
+    else if (state.mode !== lastMode) { lastMode = state.mode; show(state.mode); }
+    if (!current) show(SCREENS.includes(state.mode) ? state.mode : 'play');
     const visible = PLAY_PARTS[current];
+    hud.classList.toggle('has-inspector', current === 'play' && !!state.selected);
     for (const name of visible) if (name !== 'fx') parts[name].update(state, lastWorld);
-    till.update(state, lastWorld, visible.includes('fx'));
+    till.update(state, lastWorld, visible.includes('fx'), current === 'floor' ? state.selected : null);
     screens[current]?.update(state, lastWorld);
   }
 

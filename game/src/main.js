@@ -56,6 +56,9 @@ const actions = {
 
 const hud = createHud(document.getElementById('hud'), actions);
 
+// a handle for play-testing from the console: skepworth.state, skepworth.actions, skepworth.world
+window.skepworth = { get state() { return s; }, actions, world };
+
 // a staged scene for screenshots: ?shot=play|title|profit|floor|winter
 const shot = params.get('shot');
 if (shot) {

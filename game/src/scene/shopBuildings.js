@@ -7,13 +7,13 @@ import { PAL } from './toyKit.js';
 const BUNTING = ['#d6453a', '#f2b632', '#5aa9e6', '#7cc46a', '#f39ab4', '#ffffff'];
 
 // a string of little pennants between two points at height y
-export function bunting(kit, ax, az, bx, bz, y, sag = 0.12, n = 9) {
+export function bunting(kit, ax, az, bx, bz, y, sag = 0.12, n = 9, size = 1) {
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     const x = ax + (bx - ax) * t, z = az + (bz - az) * t;
     const yy = y - Math.sin(t * Math.PI) * sag;
     const ry = Math.atan2(-(bz - az), bx - ax);
-    kit.cone(BUNTING[i % BUNTING.length], 0.08, 0.18, x, yy, z, { rz: Math.PI, seg: 3, sz: 0.25, ry, vary: 0 });
+    kit.cone(BUNTING[i % BUNTING.length], 0.08 * size, 0.18 * size, x, yy, z, { rz: Math.PI, seg: 3, sz: 0.25, ry, vary: 0 });
   }
   const len = Math.hypot(bx - ax, bz - az);
   kit.box('#fff6e0', len, 0.015, 0.015, (ax + bx) / 2, y - sag * 0.6, (az + bz) / 2, { ry: -Math.atan2(bz - az, bx - ax), vary: 0 });

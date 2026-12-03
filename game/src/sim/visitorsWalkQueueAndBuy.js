@@ -13,6 +13,7 @@ import { LANE_Z, GATE, LANE_END, doorOf } from './layout.js';
 import { DAY_START, DAY_END } from './clockAndCalendar.js';
 import { bookSale } from './ledgerAndMonthClose.js';
 import { KG_PER_JAR } from './hivesMakeAndEatHoney.js';
+import { lostToRival } from './rivalApiaryUndercuts.js';
 
 const WALK = 8.5; // metres per game hour
 const MAX_ON_STREET = 220;
@@ -56,6 +57,15 @@ function spawnOne(s) {
     qty: kind.qty, bubble: null, mood: 0, saw: null, wants: list[0] ?? null, pay: 0, t: 0, spent: 0,
   };
   s.visitors.push(v);
+  // dearer than Combe Hollow? some turn round at the gate
+  if (list.length && lostToRival(s, list[0])) {
+    v.list = [];
+    say(s, v, 'Cheaper at Combe Hollow!', 'bad');
+    v.bubbleUntil = s.clock + 1.4;
+    v.state = 'leave';
+    v.path = [{ x: v.x + 2.2, z: LANE_Z + v.lane }, { x: GATE.x, z: LANE_Z + v.lane }];
+    return;
+  }
   nextStop(s, v);
 }
 

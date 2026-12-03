@@ -130,6 +130,19 @@ export function buySugar(s, kg) {
   return true;
 }
 
+// a new village inherits a clover patch, a straw skep among it and a honey stall by the gate
+export function inheritStartingVillage(s) {
+  for (const [id, type] of [['M1', 'clover'], ['M8', 'skep'], ['S1', 'stall']]) {
+    s.money += costToBuild(s, type);
+    build(s, type, id);
+    s.month.building -= costToBuild(s, type);
+    s.ledger.today.costs -= costToBuild(s, type);
+    s.today.costs -= costToBuild(s, type);
+  }
+  s.ledger.today.net = 0;
+  s.fx = [];
+}
+
 export function staffAt(s, id) {
   const lot = lotOf(s, id);
   return lot ? crewOf(s, lot) : [];

@@ -10,24 +10,24 @@ import { computeBloom } from './sim/bloomFeedsTheHive.js';
 // day number of a given year / month (0-11) / day of month
 const dayOf = (year, month, day = 1) => (year - 1) * 48 + month * 4 + day;
 
-// the steward over-harvests one hive in year 1 (it starves that winter) and one tall hive in year 3
-const GREEDY = { 1: ['M10'], 3: ['M16'] };
+// the steward over-harvests one hive in year 1 (it starves that winter) and one tall hive in year 2
+const GREEDY = { 1: ['M10'], 2: ['M4'] };
 
 const SCENES = {
-  // the cover: Sunflower month of the third year, the street busy at mid-afternoon
-  play: { charter: 'lavendervale', to: dayOf(3, 5, 1), hour: 14.5, select: 'S4', view: 'overview', screen: 'play', greedy: GREEDY },
+  // the cover: Lavender month of the second year, the street busy at mid-afternoon
+  play: { charter: 'lavendervale', to: dayOf(2, 4, 1), hour: 14.5, select: 'S4', view: 'overview', screen: 'play', greedy: GREEDY },
   // the title screen over the same village at golden hour
-  title: { charter: 'lavendervale', to: dayOf(3, 4, 2), hour: 17.8, view: 'title', screen: 'title', mode: 'title', greedy: GREEDY },
-  // the profit page at the close of Heather month, the year's best
-  profit: { charter: 'lavendervale', to: dayOf(3, 7, 1), hour: 6.2, view: 'overview', screen: 'profit', mode: 'profit', greedy: GREEDY },
+  title: { charter: 'lavendervale', to: dayOf(2, 4, 2), hour: 17.6, view: 'title', screen: 'title', mode: 'title', greedy: GREEDY },
+  // the profit page at the close of the big Lavender month
+  profit: { charter: 'lavendervale', to: dayOf(2, 5, 1), hour: 6.2, view: 'overview', screen: 'profit', mode: 'profit', greedy: GREEDY },
   // customers and staff inside the market hall
-  floor: { charter: 'lavendervale', to: dayOf(3, 5, 1), hour: 13.2, select: 'S4', view: 'floor', screen: 'floor', mode: 'floor', greedy: GREEDY },
+  floor: { charter: 'lavendervale', to: dayOf(2, 4, 1), hour: 13.2, select: 'S4', view: 'floor', screen: 'floor', mode: 'floor', greedy: GREEDY },
   // the first autumn: the leave-for-winter decision, with hives at risk
   autumn: { charter: 'lavendervale', to: dayOf(1, 7, 2), hour: 12.5, select: 'M4', view: 'overview', screen: 'play', greedy: GREEDY },
   // midwinter: the hungry month
   winter: { charter: 'lavendervale', to: dayOf(1, 11, 2), hour: 11.5, select: 'M4', view: 'overview', screen: 'play', greedy: GREEDY },
   // almanac over the village
-  almanac: { charter: 'lavendervale', to: dayOf(3, 4, 2), hour: 12, view: 'overview', screen: 'almanac', mode: 'almanac', greedy: GREEDY },
+  almanac: { charter: 'lavendervale', to: dayOf(2, 4, 2), hour: 12, view: 'overview', screen: 'almanac', mode: 'almanac', greedy: GREEDY },
 };
 
 export function stageShot(name, seed, params) {

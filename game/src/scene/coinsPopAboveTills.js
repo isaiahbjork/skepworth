@@ -45,7 +45,7 @@ export function createCoinsPopAboveTills(scene) {
       if (!primed) continue;
       const lot = f.lot ? lotById(f.lot) : null;
       const x = f.x ?? lot?.x ?? 0, z = f.z ?? lot?.z ?? 0;
-      spawn(x, groundHeight(x, z) + 1.3, z, 3);
+      spawn(x, groundHeight(x, z) + 1.9, z, 3);
     }
     primed = true;
     if (seen.size > 600) {

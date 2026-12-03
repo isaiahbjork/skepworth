@@ -163,8 +163,9 @@ export function createLotPadsAndDeeds(scene) {
   const curtainGeo = new THREE.CylinderGeometry(HALF * Math.SQRT2 + 0.05, HALF * Math.SQRT2 + 0.05, 0.9, 4, 1, true);
   curtainGeo.rotateY(Math.PI / 4);
   curtainGeo.translate(0, 0.45, 0);
-  const pickGeo = new THREE.BoxGeometry(HALF * 2, 2.4, HALF * 2);
-  pickGeo.translate(0, 1.2, 0);
+  // a thin slab on the ground: clicks on open ground land on the lot under the cursor
+  const pickGeo = new THREE.BoxGeometry(HALF * 2 + 0.2, 0.5, HALF * 2 + 0.2);
+  pickGeo.translate(0, 0.05, 0);
   const pickMat = new THREE.MeshBasicMaterial({ visible: false });
 
   const slots = new Map();

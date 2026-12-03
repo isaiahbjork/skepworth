@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { terrainHeight, insideVillage } from './hillsideAndLane.js';
 import { LANE_Z } from '../sim/layout.js';
 import { seeded } from './toyKit.js';
+import { WINDMILL, ABBEY } from './landmarksOnTheHills.js';
 
 const dummy = new THREE.Object3D();
 
@@ -15,6 +16,8 @@ function okSpot(x, z) {
   // nothing tall between the camera and the village: the south foreground stays open
   if (z > 9.4 && x > -19.5) return false;
   if (x > 15.6 && x < 19.5 && z > -3) return false;
+  // clearings round the windmill and the abbey
+  if (Math.hypot(x - WINDMILL.x, z - WINDMILL.z) < 3.4 || Math.hypot(x - ABBEY.x, z - ABBEY.z) < 4.2) return false;
   return true;
 }
 

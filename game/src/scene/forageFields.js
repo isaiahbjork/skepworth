@@ -121,7 +121,7 @@ const PLANTERS = {
     // windfall grass under the trees
     const grass = scatter(rand, 26).map(([x, z]) => item(x, h(x, z), z, 1, pick(rand, ['#7cc455', '#8ccf5f']), { sx: 1.6, sz: 1.6, sy: 0.22 + rand() * 0.1 }));
     return {
-      layers: { trunks: [GEO.trunk, trunks, { grow: false, shadow: true }], crowns: [GEO.ball, crowns, { shadow: true }], fruit: [GEO.lowBall, fruit, { grow: false }], grass: [GEO.blade, grass, { grow: false }] },
+      layers: { trunks: [GEO.trunk, trunks, { grow: false, shadow: true }], crowns: [GEO.ball, crowns, { shadow: true, grow: false }], fruit: [GEO.lowBall, fruit, { grow: false }], grass: [GEO.blade, grass, { grow: false }] },
     };
   },
   sunflower(ctx, lv) {

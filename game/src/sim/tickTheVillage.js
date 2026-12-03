@@ -7,15 +7,17 @@ import { hivesAtDawn } from './hivesMakeAndEatHoney.js';
 import { harvestHoney } from './honeyHouseSpinsTheFrames.js';
 import { worksHour, worksAtDawn } from './worksTurnHoneyIntoGoods.js';
 import { spawnVisitors, moveVisitors, serveQueues } from './visitorsWalkQueueAndBuy.js';
-import { refreshFairPrices, visitorsToday } from './demandAndFairPrice.js';
+import { refreshFairPrices, visitorsToday, forecastTomorrow } from './demandAndFairPrice.js';
 import { closeDay, closeMonth, computeWorth, computeProgress, recordLoss, pushFx } from './ledgerAndMonthClose.js';
 import { computeWarnings } from './avoidableLossWarnings.js';
 import { computeRule } from './ruleBannerFormula.js';
 import { payWagesAndUpkeep } from './staffAndWages.js';
-import { planMonthEvents, eventsAtDawn } from './eventsThatShiftDemand.js';
+import { planMonthEvents, eventsAtDawn, nextEvent } from './eventsThatShiftDemand.js';
 import { advanceWeather } from './weatherAndForecast.js';
 import { updateStars, checkMedals, updateGoal } from './medalsAndStars.js';
 import { refreshTags } from './statusTagsOnLots.js';
+import { inheritStartingVillage } from './playerActions.js';
+import { rivalAtDawn, rivalAtMonthEnd } from './rivalApiaryUndercuts.js';
 import { DAY_START, DAY_END, LAST_DAY, syncCalendar, lightAt, isMonthEnd } from './clockAndCalendar.js';
 
 const SUBSTEP = 0.04;
@@ -51,6 +53,8 @@ export function hourly(s) {
   computeRule(s);
   computeWorth(s);
   computeProgress(s);
+  forecastTomorrow(s, nextEvent(s));
+  for (const k in s.stock) if (s.stock[k] < 1e-6) s.stock[k] = 0;
 }
 
 function endOfDay(s) {
@@ -62,7 +66,7 @@ function endOfDay(s) {
   updateGoal(s);
   closeDay(s);
   let rec = null;
-  if (isMonthEnd(s)) rec = closeMonth(s);
+  if (isMonthEnd(s)) { rec = closeMonth(s); rivalAtMonthEnd(s); }
   s.visitors = [];
   for (const l of s.lots) if (l.b) l.b.queue = [];
   if (s.time.abs >= LAST_DAY) {
@@ -82,6 +86,7 @@ export function dawn(s) {
   const forced = eventsAtDawn(s);
   advanceWeather(s, forced);
   refreshFairPrices(s);
+  rivalAtDawn(s);
   computeBloom(s);
   s.lastHoneyKg = hivesAtDawn(s);
   harvestHoney(s);
@@ -114,6 +119,7 @@ function fillOrders(s) {
 
 // start the first day of a new village (after createVillage)
 export function startVillage(s) {
+  inheritStartingVillage(s);
   dawn(s);
   return s;
 }

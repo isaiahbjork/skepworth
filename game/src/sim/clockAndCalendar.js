@@ -9,6 +9,10 @@ export const LAST_DAY = YEARS * 12 * DAYS_PER_MONTH;
 export function syncCalendar(s) {
   const { year, month, dayOfMonth } = monthOf(s.time.abs);
   Object.assign(s.time, { year, month, dayOfMonth, monthName: MONTHS[month].name, season: MONTHS[month].season });
+  // days until the first winter month: the deadline every hive's stores are measured against
+  const frostMonth = 9;
+  const monthsAway = (frostMonth - month + 12) % 12;
+  s.time.frostIn = monthsAway === 0 ? 0 : monthsAway * 4 - (dayOfMonth - 1);
 }
 
 // daylight for the renderer: a soft dawn, full day, and a long golden dusk
