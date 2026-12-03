@@ -146,6 +146,7 @@ export function createLotPadsAndDeeds(scene) {
     gravel: new THREE.MeshLambertMaterial({ map: TEX.gravel() }),
     paved: new THREE.MeshLambertMaterial({ map: TEX.paved() }),
     lawn: new THREE.MeshLambertMaterial({ map: TEX.lawn() }),
+    snow: new THREE.MeshLambertMaterial({ color: '#f6f9fc' }),
   };
   const dashMat = new THREE.MeshBasicMaterial({ color: '#ffc23a', side: THREE.DoubleSide });
   const selMat = new THREE.MeshBasicMaterial({ color: '#ffd24a', transparent: true, depthWrite: false, side: THREE.DoubleSide });
@@ -194,7 +195,8 @@ export function createLotPadsAndDeeds(scene) {
       const s = slots.get(lot.id);
       if (!s) continue;
       const b = lot.b;
-      const key = `${lot.owned ? 1 : 0}|${b ? b.type : ''}|${state.selected === lot.id ? 1 : 0}|${state.hover === lot.id ? 1 : 0}`;
+      const winter = state.time?.season === 'winter';
+      const key = `${lot.owned ? 1 : 0}|${b ? b.type : ''}|${state.selected === lot.id ? 1 : 0}|${state.hover === lot.id ? 1 : 0}|${winter}`;
       if (key === s.key) continue;
       s.key = key;
       const empty = lot.owned && !b;
@@ -204,6 +206,7 @@ export function createLotPadsAndDeeds(scene) {
       s.pad.visible = lot.owned;
       if (lot.zone === 'street') s.pad.material = b ? mats.paved : mats.gravel;
       else s.pad.material = !b ? mats.tilled : (b.type === 'skep' || b.type === 'boxhive' || b.type === 'tallhive') ? mats.lawn : mats.tilled;
+      if (winter && (lot.zone === 'meadow' || !b)) s.pad.material = mats.snow;
       s.sel.visible = state.selected === lot.id;
       s.curtain.visible = s.sel.visible;
       s.hov.visible = !s.sel.visible && state.hover === lot.id;

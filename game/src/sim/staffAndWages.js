@@ -45,18 +45,20 @@ export function dismissCrew(s, lotId) {
   s.staff = s.staff.filter((p) => p.lot !== lotId);
 }
 
-// wages and upkeep fall due every dusk
-export function payWagesAndUpkeep(s) {
+// wages and upkeep are paid by the hour, so the day's ledger moves as the day goes
+export function payWagesAndUpkeep(s, share = 1) {
   // the winter rota: from Frost to Deepwinter hands work half days and the works stand cold
   const rota = s.time.season === 'winter' ? 0.5 : 1;
-  const wages = Math.round(s.staff.reduce((a, p) => a + p.wage, 0) * rota);
+  const wages = s.staff.reduce((a, p) => a + p.wage, 0) * rota * share;
   let upkeep = 0;
   for (const l of s.lots) if (l.b) upkeep += BUILDINGS[l.b.type].upkeep * l.b.level;
-  upkeep = Math.round(upkeep * rota);
+  upkeep = upkeep * rota * share;
   s.money -= wages + upkeep;
-  s.ledger.today.wages = wages;
-  s.ledger.today.upkeep = upkeep;
+  s.ledger.today.wages = (s.ledger.today.wages ?? 0) + wages;
+  s.ledger.today.upkeep = (s.ledger.today.upkeep ?? 0) + upkeep;
   s.ledger.today.costs += wages + upkeep;
+  s.ledger.today.net = s.ledger.today.income - s.ledger.today.costs;
+  s.today.costs += wages + upkeep;
   s.month.wages += wages;
   s.month.upkeep += upkeep;
   return wages + upkeep;

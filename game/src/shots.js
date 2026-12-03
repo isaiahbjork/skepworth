@@ -15,13 +15,13 @@ const GREEDY = { 1: ['M10'], 3: ['M16'] };
 
 const SCENES = {
   // the cover: Sunflower month of the third year, the street busy at mid-afternoon
-  play: { charter: 'lavendervale', to: dayOf(3, 5, 2), hour: 14.6, select: 'S4', view: 'overview', screen: 'play', greedy: GREEDY },
+  play: { charter: 'lavendervale', to: dayOf(3, 5, 1), hour: 14.5, select: 'S4', view: 'overview', screen: 'play', greedy: GREEDY },
   // the title screen over the same village at golden hour
   title: { charter: 'lavendervale', to: dayOf(3, 4, 2), hour: 17.8, view: 'title', screen: 'title', mode: 'title', greedy: GREEDY },
   // the profit page at the close of Heather month, the year's best
-  profit: { charter: 'lavendervale', to: dayOf(3, 8, 1), hour: 6.2, view: 'overview', screen: 'profit', mode: 'profit', greedy: GREEDY },
+  profit: { charter: 'lavendervale', to: dayOf(3, 7, 1), hour: 6.2, view: 'overview', screen: 'profit', mode: 'profit', greedy: GREEDY },
   // customers and staff inside the market hall
-  floor: { charter: 'lavendervale', to: dayOf(3, 4, 4), hour: 13.2, select: 'S4', view: 'floor', screen: 'floor', mode: 'floor', greedy: GREEDY },
+  floor: { charter: 'lavendervale', to: dayOf(3, 5, 1), hour: 13.2, select: 'S4', view: 'floor', screen: 'floor', mode: 'floor', greedy: GREEDY },
   // the first autumn: the leave-for-winter decision, with hives at risk
   autumn: { charter: 'lavendervale', to: dayOf(1, 7, 2), hour: 12.5, select: 'M4', view: 'overview', screen: 'play', greedy: GREEDY },
   // midwinter: the hungry month

@@ -30,13 +30,13 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.85rem; line-heigh
 
 /* ---------- top strip: money, time, weather, stock, stars, speed ---------- */
 .strip { position: absolute; left: 0.6rem; right: 0.6rem; top: 0.5rem; height: 3.7rem; display: flex; align-items: center;
-  padding: 0 0.5rem 0 0.4rem; gap: 0.2rem; border-radius: 1.1rem; }
+  padding: 0 0.35rem 0 0.4rem; gap: 0; border-radius: 1.1rem; }
 .strip-cell { display: flex; align-items: center; gap: 0.35rem; height: 100%; padding: 0 0.55rem; border-left: 0.12rem solid var(--edge); }
 .strip-logo { display: flex; align-items: center; gap: 0.2rem; padding: 0 0.5rem 0 0.1rem; }
 .strip-logo .logo-bee { width: 2rem; height: 2rem; }
 .logo-txt { display: flex; flex-direction: column; line-height: 1; }
 .logo-txt b { font-family: var(--serif); font-weight: 800; font-size: 1.02rem; letter-spacing: 0; color: #a8650a; }
-.strip-money { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding-left: 0.6rem; min-width: 10.2rem; }
+.strip-money { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding-left: 0.6rem; min-width: 9.4rem; }
 .till { display: flex; align-items: center; gap: 0.35rem; transform-origin: 1rem 50%; }
 .till .ico { width: 2.3rem; height: 2.3rem; }
 .money-value { font-family: var(--serif); font-weight: 800; font-size: 2.3rem; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
@@ -50,7 +50,7 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.85rem; line-heigh
 .strip-weather .wx-big { width: 2.5rem; height: 2.5rem; }
 .wx-text { display: flex; flex-direction: column; line-height: 1.05; }
 .wx-name { font-size: 1.1rem; font-weight: 700; white-space: nowrap; }
-.wx-next { display: flex; align-items: center; gap: 0.15rem; font-size: 0.95rem; color: var(--ink-2); white-space: nowrap; }
+.wx-next { display: flex; align-items: center; gap: 0.1rem; font-size: 0.92rem; color: var(--ink-2); white-space: nowrap; }
 .wx-next .wx-small { width: 1.2rem; height: 1.2rem; }
 .strip-stock { gap: 0.15rem; padding: 0 0.4rem; }
 .chip { display: flex; align-items: center; gap: 0.05rem; padding: 0.2rem 0.2rem 0.2rem 0.05rem; border-radius: 0.55rem; }
@@ -63,7 +63,7 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.85rem; line-heigh
 .strip-stars .ico { width: 1.15rem; height: 1.15rem; margin-right: -0.05rem; }
 .strip-stars .half { opacity: 0.55; }
 .strip-speed { gap: 0.15rem; padding-right: 0; margin-left: auto; }
-.spd { width: 1.95rem; height: 2.3rem; border-radius: 0.6rem; border: 0.12rem solid var(--edge); background: var(--paper-2);
+.spd { width: 1.85rem; height: 2.3rem; border-radius: 0.6rem; border: 0.12rem solid var(--edge); background: var(--paper-2);
   display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 800; font-size: 1.15rem; padding: 0; }
 .spd small { font-size: 0.8rem; }
 .spd .ico { width: 1.3rem; height: 1.3rem; }

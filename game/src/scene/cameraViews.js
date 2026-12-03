@@ -79,7 +79,7 @@ export function createCameraViews(camera) {
       const yaw = 24 * DEG, pitch = 21 * DEG;
       return { yaw, pitch, target: new THREE.Vector3(-1.5, 1.6, -1.0), half: 7.2 };
     }
-    const yaw = 40 * DEG, pitch = 38 * DEG;
+    const yaw = 32 * DEG, pitch = 36 * DEG;
     return { yaw, pitch, ...fitBox(VILLAGE_BOX, yaw, pitch, aspect, { top: HUD_TOP, bottom: HUD_BOTTOM, width: 0.98 }) };
   }
 

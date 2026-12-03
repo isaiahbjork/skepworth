@@ -12,6 +12,7 @@ export function bookSale(s, lot, good, qty, coins, visitor) {
   s.money += coins;
   const d = s.ledger.today;
   d.income += coins;
+  d.net = d.income - d.costs;
   d.byLot[lot.id] = (d.byLot[lot.id] ?? 0) + coins;
   d.byGood[good] = (d.byGood[good] ?? 0) + coins;
   s.month.income += coins;
@@ -31,6 +32,7 @@ export function bookCost(s, kind, coins, label) {
   s.money -= coins;
   s.ledger.today.costs += coins;
   s.ledger.today[kind] = (s.ledger.today[kind] ?? 0) + coins;
+  s.ledger.today.net = s.ledger.today.income - s.ledger.today.costs;
   s.month[kind] = (s.month[kind] ?? 0) + coins;
   s.today.costs += coins;
   if (label) s.log.push(`${label}: -${Math.round(coins)}`);
@@ -114,6 +116,23 @@ export function closeMonth(s) {
   }
   s.month = blankMonth();
   return rec;
+}
+
+// how far the village has come, for the progress line under the build bar
+export function computeProgress(s) {
+  const built = s.lots.filter((l) => l.b);
+  const flowers = new Set(built.filter((l) => l.b.group === 'forage').map((l) => l.b.type));
+  s.progress = {
+    lots: built.length, lotsTotal: s.lots.length,
+    levels: built.reduce((a, l) => a + l.b.level, 0), levelsMax: built.length * 3,
+    kinds: new Set(built.map((l) => l.b.type)).size, kindsTotal: 18,
+    staff: s.staff.length, honeys: flowers.size, honeysTotal: 6,
+    events: (s.eventsSeen ?? []).length, eventsTotal: 12,
+    medals: s.medals.filter((m) => m.got).length, medalsTotal: s.medals.length,
+    hives: built.filter((l) => l.b.group === 'hive' && l.b.alive).length,
+    served: s.totals.served, jarsSold: Math.round(s.totals.sold.jars),
+  };
+  return s.progress;
 }
 
 // village worth: coin, plus what the buildings and stock would fetch

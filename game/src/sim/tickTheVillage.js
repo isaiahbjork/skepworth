@@ -2,21 +2,21 @@
 // works and warnings update each hour, and each dusk closes the day (wages, stars, medals, ledger).
 // Each dawn brings the weather, the month's events, the bloom, the hives' honey and the harvest.
 
-import { DAY_START, DAY_END, LAST_DAY, syncCalendar, lightAt, isMonthEnd } from './clockAndCalendar.js';
-import { advanceWeather } from './weatherAndForecast.js';
-import { planMonthEvents, eventsAtDawn } from './eventsThatShiftDemand.js';
-import { refreshFairPrices, visitorsToday } from './demandAndFairPrice.js';
 import { computeBloom } from './bloomFeedsTheHive.js';
 import { hivesAtDawn } from './hivesMakeAndEatHoney.js';
 import { harvestHoney } from './honeyHouseSpinsTheFrames.js';
 import { worksHour, worksAtDawn } from './worksTurnHoneyIntoGoods.js';
 import { spawnVisitors, moveVisitors, serveQueues } from './visitorsWalkQueueAndBuy.js';
-import { payWagesAndUpkeep } from './staffAndWages.js';
-import { closeDay, closeMonth, computeWorth, recordLoss, pushFx } from './ledgerAndMonthClose.js';
-import { updateStars, checkMedals, updateGoal } from './medalsAndStars.js';
+import { refreshFairPrices, visitorsToday } from './demandAndFairPrice.js';
+import { closeDay, closeMonth, computeWorth, computeProgress, recordLoss, pushFx } from './ledgerAndMonthClose.js';
 import { computeWarnings } from './avoidableLossWarnings.js';
 import { computeRule } from './ruleBannerFormula.js';
+import { payWagesAndUpkeep } from './staffAndWages.js';
+import { planMonthEvents, eventsAtDawn } from './eventsThatShiftDemand.js';
+import { advanceWeather } from './weatherAndForecast.js';
+import { updateStars, checkMedals, updateGoal } from './medalsAndStars.js';
 import { refreshTags } from './statusTagsOnLots.js';
+import { DAY_START, DAY_END, LAST_DAY, syncCalendar, lightAt, isMonthEnd } from './clockAndCalendar.js';
 
 const SUBSTEP = 0.04;
 
@@ -44,15 +44,17 @@ export function step(s, dt) {
 }
 
 export function hourly(s) {
+  if (s.time.hour > DAY_START + 0.5) payWagesAndUpkeep(s, 1 / (DAY_END - DAY_START));
   worksHour(s);
   refreshTags(s);
   computeWarnings(s);
   computeRule(s);
   computeWorth(s);
+  computeProgress(s);
 }
 
 function endOfDay(s) {
-  payWagesAndUpkeep(s);
+  payWagesAndUpkeep(s, 1 / (DAY_END - DAY_START));
   updateStars(s);
   computeWorth(s);
   const medals = checkMedals(s);

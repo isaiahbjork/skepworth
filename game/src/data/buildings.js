@@ -27,13 +27,13 @@ export const BUILDINGS = {
   // ---- hives: honey per day at full bloom and flight; need = kg it eats per winter day
   skep: { id: 'skep', name: 'Straw Skep', group: 'hive', cost: 110, upkeep: 1, color: '#d9a441', key: 'Q',
     desc: 'Cheap and small; comb is crushed, so it yields less.',
-    levels: [L('Straw Skep', 0, { make: 2.8, eat: 0.7, load: 0.7 }), L('Hackle hood', 60, { make: 3.6, eat: 0.7, load: 0.8 }), L('Eke ring', 90, { make: 4.6, eat: 0.75, load: 0.9 })] },
+    levels: [L('Straw Skep', 0, { make: 3.2, eat: 0.7, load: 0.7 }), L('Hackle hood', 60, { make: 4.2, eat: 0.7, load: 0.8 }), L('Eke ring', 90, { make: 5.3, eat: 0.75, load: 0.9 })] },
   boxhive: { id: 'boxhive', name: 'Box Hive', group: 'hive', cost: 260, upkeep: 2, color: '#8cc7c0', key: 'W',
     desc: 'The workhorse: frames lift out whole, wax kept.',
-    levels: [L('Box Hive', 0, { make: 6.0, eat: 1.2, load: 1.0 }), L('Second super', 160, { make: 7.6, eat: 1.25, load: 1.2 }), L('Queen excluder', 220, { make: 9.6, eat: 1.3, load: 1.35 })] },
+    levels: [L('Box Hive', 0, { make: 6.9, eat: 1.2, load: 1.0 }), L('Second super', 160, { make: 8.8, eat: 1.25, load: 1.2 }), L('Queen excluder', 220, { make: 11.0, eat: 1.3, load: 1.35 })] },
   tallhive: { id: 'tallhive', name: 'Tall Hive', group: 'hive', cost: 520, upkeep: 4, color: '#c98a5a', key: 'E',
     desc: 'Huge colonies, huge flows, huge winter appetite.',
-    levels: [L('Tall Hive', 0, { make: 10.0, eat: 2.0, load: 1.6 }), L('Copper roof', 260, { make: 12.5, eat: 2.1, load: 1.9 }), L('Six-storey tower', 380, { make: 16.0, eat: 2.3, load: 2.3 })] },
+    levels: [L('Tall Hive', 0, { make: 11.5, eat: 2.0, load: 1.6 }), L('Copper roof', 260, { make: 14.4, eat: 2.1, load: 1.9 }), L('Six-storey tower', 380, { make: 18.4, eat: 2.3, load: 2.3 })] },
 
   // ---- works: turn honey and wax into goods (rate = units made per day with one worker)
   honeyhouse: { id: 'honeyhouse', name: 'Honey House', group: 'works', cost: 340, upkeep: 4, color: '#e0b05a', key: 'A', role: 'keeper',

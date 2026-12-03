@@ -157,6 +157,7 @@ export class Kit {
   // an unmerged mesh for parts that move (drums, flags, wheels)
   keep(mesh) {
     mesh.castShadow = true;
+    mesh.userData.keep = true;
     this.keepers.push(mesh);
     return mesh;
   }

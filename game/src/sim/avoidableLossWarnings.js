@@ -16,7 +16,7 @@ export function computeWarnings(s) {
   const season = s.time.season;
 
   // 1. hives that will not last the winter on what you are leaving them
-  if (season === 'autumn' || season === 'winter' || s.time.month === 5) {
+  if (season === 'autumn' || season === 'winter' || s.time.month >= 3) {
     for (const lot of hiveLots(s)) {
       const b = lot.b;
       if (!b.alive) continue;
@@ -64,7 +64,7 @@ export function computeWarnings(s) {
   const m = MONTHS[s.time.month];
   for (const good of ['mead', 'candles']) {
     const mult = m.price[good] ?? 1;
-    if (mult < 1.15) continue;
+    if (mult < 1.3) continue;
     if (!sellersOf(s, good).length || s.stock[good] < 10) {
       w.push({ kind: 'stock', cost: 40 * s.fair[good] * mult,
         text: `${m.name} pays ${mult.toFixed(1)}x for ${good} and you have ${Math.floor(s.stock[good])}`,

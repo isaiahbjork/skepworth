@@ -29,13 +29,12 @@ export function terrainHeight(x, z) {
 
 // field colour on the open country: a patchwork of hedged fields, picked per season
 export function fieldPatch(x, z) {
-  const a = 0.42;
-  const u = x * Math.cos(a) - z * Math.sin(a);
-  const v = x * Math.sin(a) + z * Math.cos(a);
-  const cu = Math.floor(u / 9), cv = Math.floor(v / 7);
+  // fields on a square grid so their edges run straight along the terrain mesh
+  const cu = Math.floor((x + 3) / 8), cv = Math.floor((z + 1) / 6);
   const h = Math.abs(Math.sin(cu * 12.9898 + cv * 78.233) * 43758.5453) % 1;
-  const edge = Math.min(Math.abs(u / 9 - Math.round(u / 9)) * 9, Math.abs(v / 7 - Math.round(v / 7)) * 7);
-  return { pick: h, hedge: edge < 0.45 };
+  const ex = Math.abs(((x + 3) / 8) - Math.round((x + 3) / 8)) * 8;
+  const ez = Math.abs(((z + 1) / 6) - Math.round((z + 1) / 6)) * 6;
+  return { pick: h, hedge: Math.min(ex, ez) < 0.5 };
 }
 
 export function insideVillage(x, z) {

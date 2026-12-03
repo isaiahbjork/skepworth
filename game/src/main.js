@@ -1,7 +1,7 @@
 // Skepworth boots here: the village sim, the 3D hill, the HUD, the clock and the mouse.
 
-import { createVillage } from './sim/createVillage.js';
 import { startVillage, step } from './sim/tickTheVillage.js';
+import { createVillage } from './sim/createVillage.js';
 import * as act from './sim/playerActions.js';
 import { stewardDawn } from './sim/autoKeeper.js';
 import { createWorld } from './scene/createWorld.js';

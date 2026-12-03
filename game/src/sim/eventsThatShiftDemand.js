@@ -28,6 +28,7 @@ export function eventsAtDawn(s) {
       due.done = true;
       const ev = EVENTS[due.id];
       s.event = { id: ev.id, name: ev.name, desc: ev.desc, daysLeft: ev.days, fx: ev.fx };
+      s.eventsSeen = [...new Set([...(s.eventsSeen ?? []), ev.id])];
       s.log.push(`${ev.name}: ${ev.desc}`);
     }
   }
